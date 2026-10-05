@@ -827,48 +827,65 @@ const WOOD_SCHEME_RECIPES = {
   },
   wood09: {
     handleY:1000,
-    dims: [{key:'w1', label:'Відступ вертикалі від краю ручки, мм', def:325}, {key:'top', label:'Висота до 1-го зламу (згори/знизу), мм', def:300}, {key:'lineWidth', label:'Ширина лінії (від ручки до завіс), мм', def:(W,H,d)=>W-d.w1}],
+    // 3 окремі фігури, що перетинаються (за DXF-розбором): Фігура 3 (сторона ручки, x=0) —
+    // горизонталь A + вертикаль B (дзеркально згори/знизу); Фігура 1/2 (сторона завіс, x=W) —
+    // вертикаль C + горизонталь D до краю завіс (та сама пара згори і знизу). У місцях перетину
+    // утворюються 2 квадратики (розміри F, G — похідні, не вводяться).
+    dims: [
+      {key:'topA', label:'A: відступ горизонталі від верху/низу, мм', def:325},
+      {key:'lenA', label:'A: довжина горизонталі від краю ручки, мм', def:475},
+      {key:'vertC', label:'C: довжина вертикалі біля завіс, мм', def:475},
+      {key:'horD', label:'D: довжина горизонталі до краю завіс, мм', def:475}
+    ],
     draw(d,W,H){
-      const x2 = d.lineWidth; // положення другої вертикалі — тепер вводиться напряму, а не через "квадрат"
-      const depth = d.top + (x2 - d.w1); // глибина 2-го зламу лишається похідною, щоб кути сходинки лишались квадратними
+      const seg=(x1,y1,x2,y2)=>({t:'line', x1,y1,x2,y2, noGap:true});
       return [
-        {t:'line', x1:d.w1, y1:0, x2:d.w1, y2:depth, noGap:true},
-        {t:'line', x1:0, y1:d.top, x2:x2, y2:d.top, noGap:true},
-        {t:'line', x1:x2, y1:d.top, x2:x2, y2:depth, noGap:true},
-        {t:'line', x1:d.w1, y1:depth, x2:W, y2:depth, noGap:true},
-        {t:'line', x1:d.w1, y1:H, x2:d.w1, y2:H-depth, noGap:true},
-        {t:'line', x1:0, y1:H-d.top, x2:x2, y2:H-d.top, noGap:true},
-        {t:'line', x1:x2, y1:H-d.top, x2:x2, y2:H-depth, noGap:true},
-        {t:'line', x1:d.w1, y1:H-depth, x2:W, y2:H-depth, noGap:true},
-        {t:'line', x1:x2, y1:depth, x2:x2, y2:H-depth, noGap:true}
+        // Фігура 3 (центр, сторона ручки x=0)
+        seg(0, d.topA, d.lenA, d.topA),         // горизонталь A (згори)
+        seg(d.lenA, d.topA, d.lenA, H-d.topA),  // вертикаль B
+        seg(d.lenA, H-d.topA, 0, H-d.topA),     // горизонталь A (знизу, дзеркально)
+        // Фігура 1 (зверху, сторона завіс x=W)
+        seg(W-d.horD, 0, W-d.horD, d.vertC),    // вертикаль C
+        seg(W-d.horD, d.vertC, W, d.vertC),     // горизонталь D до краю завіс
+        // Фігура 2 (знизу, дзеркально)
+        seg(W-d.horD, H, W-d.horD, H-d.vertC),
+        seg(W-d.horD, H-d.vertC, W, H-d.vertC)
       ];
     },
     annotate(d,W,H){
-      const x2 = d.lineWidth;
-      const depth = d.top + (x2 - d.w1);
+      const F = d.lenA + d.horD - W; // горизонтальна сторона квадратика перетину (залежить від ширини полотна)
+      const G = d.vertC - d.topA;    // вертикальна сторона квадратика перетину
       return [
-        hLead(90,0,d.w1,d.w1,1),
-        vLead(d.w1-70,0,d.top,d.top,-1),
-        hLead(depth+55,0,x2,x2,1),
-        vLead(x2+55,d.top,depth,depth-d.top,1),
-        vLead(x2-55,0,depth,depth,-1)
+        hLead(d.topA-40, 0, d.lenA, d.lenA, -1),
+        vLead(d.lenA+45, 0, d.topA, d.topA, 1),
+        // G — продовження того самого вертикального ланцюжка розмірів (0→topA→vertC), щоб не накладалось
+        vLead(d.lenA+45, d.topA, d.vertC, G, 1),
+        vLead(W-d.horD-45, 0, d.vertC, d.vertC, -1),
+        hLead(d.vertC+40, W-d.horD, W, d.horD, 1),
+        // F — окремим рядком нижче, щоб не перетинався з лінією D
+        hLead(d.vertC+120, W-d.horD, d.lenA, F, 1)
       ];
     }
   },
   wood010: {
-    handleY:1080,
-    dims: [{key:'h1', label:'Верхня смуга від низу, мм', def:1000}, {key:'h2', label:'Нижня смуга від верху, мм', def:1250}, {key:'gap', label:'Відстань між лініями в смузі, мм', def:50}],
+    handleY:900,
+    // h1 і h2 відраховуються від нижнього краю двері вгору. Пучок h1 (верхній) — 3 лінії йдуть
+    // від позначки h1 вниз (h1, h1-gap, h1-2*gap). Пучок h2 (нижній) — позначка h2 це НИЖНЯ лінія
+    // пучка, інші 2 лінії йдуть від неї вгору (h2, h2+gap, h2+2*gap).
+    dims: [{key:'h1', label:'Верхня смуга від низу, мм', def:800}, {key:'h2', label:'Нижня смуга від низу, мм', def:1000}, {key:'gap', label:'Відстань між лініями в смузі, мм', def:50}],
     draw(d,W,H){
-      const bands=[H-d.h1, d.h2];
       const lines=[];
-      bands.forEach(y=>{
-        lines.push({t:'line',x1:0,y1:y,x2:W,y2:y,noGap:true});
-        lines.push({t:'line',x1:0,y1:y+d.gap,x2:W,y2:y+d.gap,noGap:true});
-        lines.push({t:'line',x1:0,y1:y+2*d.gap,x2:W,y2:y+2*d.gap,noGap:true});
-      });
+      const y1=H-d.h1;
+      lines.push({t:'line',x1:0,y1:y1,x2:W,y2:y1,noGap:true});
+      lines.push({t:'line',x1:0,y1:y1+d.gap,x2:W,y2:y1+d.gap,noGap:true});
+      lines.push({t:'line',x1:0,y1:y1+2*d.gap,x2:W,y2:y1+2*d.gap,noGap:true});
+      const y2=H-d.h2;
+      lines.push({t:'line',x1:0,y1:y2,x2:W,y2:y2,noGap:true});
+      lines.push({t:'line',x1:0,y1:y2-d.gap,x2:W,y2:y2-d.gap,noGap:true});
+      lines.push({t:'line',x1:0,y1:y2-2*d.gap,x2:W,y2:y2-2*d.gap,noGap:true});
       return lines;
     },
-    annotate(d,W,H){ return [vLead(W*0.25,H-d.h1,H-70,d.h1,1), vLead(W*0.6,0,d.h2,d.h2,1), label(W*0.16,H-d.h1+d.gap,d.gap,26)]; }
+    annotate(d,W,H){ return [vLead(W*0.25,H-d.h1,H-70,d.h1,1), vLead(W*0.6,H-d.h2,H-70,d.h2,1), label(W*0.16,H-d.h1+d.gap,d.gap,26)]; }
   },
   wood011: {
     handleY:1000,
@@ -1009,9 +1026,29 @@ const WOOD_SCHEME_RECIPES = {
   },
   wood30: {
     handleY:1000,
-    dims: [{key:'margin', label:'Відступ рамки від країв, мм', def:120}, {key:'frameThick', label:'Товщина рамки, мм', def:20}],
-    draw(d,W,H){ return [{t:'rect',x:d.margin,y:d.margin,w:W-2*d.margin,h:H-2*d.margin,frame:true,thick:d.frameThick,glass:true}]; },
-    annotate(d,W,H){ return [hLead(H-60,0,d.margin,d.margin,1), vLead(W*0.5, d.margin-d.frameThick/2, d.margin+70, d.frameThick, 1, 30)]; }
+    // Лише ЗОВНІШНЯ вертикальна лінія (margin=120мм від краю) іде на всю висоту полотна наскрізь і
+    // виступає за рейку зверху/знизу. Внутрішня вертикальна лінія (margin+gap=140мм) звичайна — зупиняється
+    // на рейці, як і горизонтальні рейки (йдуть тільки між зовнішніми вертикальними лініями).
+    // Скло — в отворі між внутрішніми лініями (margin+gap).
+    dims: [{key:'margin', label:'Відступ ближньої лінії від краю, мм', def:120}, {key:'gap', label:'Відстань до другої лінії, мм', def:20}],
+    draw(d,W,H){
+      const seg=(x1,y1,x2,y2)=>({t:'line', x1,y1,x2,y2, noGap:true});
+      const m=d.margin, g=d.gap, inner=m+g;
+      return [
+        // зовнішні стійки — на всю висоту, зліва і справа
+        seg(m,0,m,H), seg(W-m,0,W-m,H),
+        // внутрішні вертикальні лінії — зупиняються на рейці (не виступають)
+        seg(inner,m,inner,H-m), seg(W-inner,m,W-inner,H-m),
+        // рейки — між зовнішніми стійками, зверху і знизу, по 2 лінії
+        seg(m,m,W-m,m), seg(m,inner,W-m,inner),
+        seg(m,H-m,W-m,H-m), seg(m,H-inner,W-m,H-inner),
+        // скло в отворі між внутрішніми лініями (без власної обвідки — межі вже намальовані лініями вище)
+        {t:'rect', x:inner, y:inner, w:W-2*inner, h:H-2*inner, glass:true, noStroke:true}
+      ];
+    },
+    annotate(d,W,H){
+      return [hLead(H-60,0,d.margin,d.margin,1), hLead(H-120,d.margin,d.margin+d.gap,d.gap,1,36)];
+    }
   }
 };
 // Допоміжні генератори розмірних ліній (стрілки + текст), у стилі креслення. x1,y1 фіксовані/нерухомі —
@@ -1105,7 +1142,7 @@ function renderWoodSchemeSVG(schemeKey, overrides, realW, realH, showDims, compa
       const th = el.thick||20;
       return `<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" fill="url(#woodGlassHatch)" stroke="#000" stroke-width="${th}"/>`;
     }
-    if(el.t==='rect') return `<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" fill="${el.glass?'url(#woodGlassHatch)':'none'}" stroke="#222" stroke-width="4"/>`;
+    if(el.t==='rect') return `<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" fill="${el.glass?'url(#woodGlassHatch)':'none'}" ${el.noStroke?'':'stroke="#222" stroke-width="4"'}/>`;
     return '';
   }).join('');
   const handleY = H - (recipe.handleY!=null ? recipe.handleY : 1000);
