@@ -33,6 +33,7 @@
   .tab.active{background:var(--copper); color:#fff;}
 
   main{max-width:1040px; margin:0 auto; padding:20px 16px 80px;}
+  main.wide{max-width:1170px;}
   .card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:16px; box-shadow:var(--shadow);}
   .card-title{font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--copper-dark); margin-bottom:14px; display:flex; align-items:center; gap:8px;}
   .card-title::after{content:""; flex:1; height:1px; background:var(--line);}
@@ -46,6 +47,9 @@
   .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
   .row4{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;}
   @media(max-width:560px){.row2{grid-template-columns:1fr;} .row3{grid-template-columns:1fr;} .row4{grid-template-columns:1fr 1fr;}}
+  .hw-block{border:1px solid var(--line); border-radius:var(--radius); padding:12px 12px 2px; margin:12px 0; background:rgba(0,0,0,.015);}
+  .hw-title{font-size:13px; font-weight:700; margin-bottom:8px;}
+  .hw-hint{font-size:11px; color:var(--ink-soft); margin:-2px 0 10px; line-height:1.5;}
 
   .seg{display:flex; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
   .seg button{flex:1; padding:9px 8px; background:#fff; border:none; border-right:1px solid var(--line); font-size:13px; font-weight:600; color:var(--ink-soft);}
@@ -163,7 +167,8 @@
   .spec-page{position:relative; min-width:1100px;}
   .spec-table{width:100%; min-width:1100px; border-collapse:collapse; font-size:10px; table-layout:fixed; border-bottom:1.5px solid #000;}
   .spec-table th, .spec-table td{border:1px solid #000; padding:3px 3px; text-align:center; color:#000; overflow:hidden;}
-  .spec-table th{font-size:6.5px; font-weight:700; background:#fff; line-height:1.2;}
+  .spec-table th{font-size:6.5px; font-weight:700; background:#FFFF00; line-height:1.2; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .spec-table th.th-hot{background:#FF5A1F;} /* врізання ручки та WC/PZ — роблять на об'єкті, виділено окремим кольором */
   .spec-table td textarea{
     width:100%; max-width:100%; border:none; background:transparent; text-align:center; font-size:10px; color:#000; padding:1px;
     white-space:normal; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box; resize:none; overflow:hidden;
@@ -173,6 +178,24 @@
   .spec-table td select.screen-only{width:100%; border:none; background:transparent; text-align:center; font-size:10px; color:#000; font-weight:700;}
   .spec-print-val{display:none; font-size:10px;}
   .spec-diagram{display:flex; justify-content:flex-end; margin-top:10px;}
+  /* Примітка: один рамковий блок, розмір міняється ручкою в правому нижньому куті самого блоку. */
+  .spec-note{border:1px solid #000; padding:6px 8px; margin-bottom:6px; display:flex; align-items:stretch; gap:8px;
+    resize:both; overflow:hidden; box-sizing:border-box; max-width:100%; min-width:140px; min-height:32px; background:#fff;}
+  .spec-note textarea{flex:1; width:100%; min-width:0; border:none !important; outline:none !important; background:transparent; box-shadow:none;
+    resize:none; overflow:hidden; padding:0; margin:0; font-family:inherit; font-weight:600; font-size:12px; color:#000; line-height:1.25; text-align:left; display:block;}
+  .spec-note .note-btns{align-self:flex-start;}
+  .spec-prices{display:flex; gap:28px; align-items:flex-start; margin-top:10px; break-inside:avoid; page-break-inside:avoid;}
+  .pr-table{border-collapse:collapse; width:440px; table-layout:fixed;}
+  .pr-table th, .pr-table td{border:1px solid #000; padding:2px 4px; font-size:11px; font-weight:700; text-align:center; color:#000;}
+  .pr-table th{background:#FFFF00; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .pr-table .pr-y{background:#FFFF00; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .pr-table .pr-sub{background:#eee; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .pr-table .pr-lbl{text-align:center;}
+  .pr-table input{width:100%; border:none; background:transparent; text-align:center; font:inherit; color:#000; padding:0; outline:none;}
+  .pr-table input:focus{background:#FFF8EC;}
+  .pr-table th:first-child, .pr-table td.pr-y:first-child{width:34px;}
+  .pr-sum{font-size:14px; font-weight:700; padding-top:30px;}
+  .pr-sum b{margin-left:18px;}
   .spec-col-numL{width:3%;} .spec-col-name{width:8%;} .spec-col-bh{width:4.7%;} .spec-col-bw{width:4%;}
   .spec-col-ph{width:4.7%;} .spec-col-pw{width:4%;} .spec-col-finish{width:12%;} .spec-col-pcolor{width:6%;}
   .spec-col-opening{width:6%;} .spec-col-hinge{width:6%;} .spec-col-hqty{width:3%;} .spec-col-box{width:8.5%;}
@@ -200,12 +223,15 @@
     .invoice-sheet{border:none; box-shadow:none; padding:0;}
     .spec-table select.screen-only{display:none;}
     .spec-print-val{display:block;}
+    .spec-note{resize:none !important; overflow:visible;}
     .spec-sheet{
       border:none; box-shadow:none; margin:0; padding:8mm;
       width:297mm; height:210mm; box-sizing:border-box; overflow:visible;
       page-break-after:always; break-after:page;
     }
     .spec-sheet:last-child{page-break-after:auto;}
+    .spec-sheet.has-terms{height:auto; min-height:210mm;}
+    .spec-terms{break-inside:avoid; page-break-inside:avoid;}
     .spec-head, .spec-page, .spec-table{min-width:0;}
     @page{ size:A4 landscape; margin:0; }
   }
@@ -239,13 +265,10 @@
 </div>
 
 <div class="tabs" id="tabs">
+  <button class="tab" data-tab="specs">Специфікації</button>
   <button class="tab" data-tab="calcHidden">Прихований монтаж</button>
   <button class="tab" data-tab="calcTrim">Зі лиштвою</button>
-  <button class="tab" data-tab="object">Поточний об'єкт</button>
-  <button class="tab" data-tab="invoices">Рахунки</button>
-  <button class="tab" data-tab="specs">Специфікації</button>
   <button class="tab" data-tab="prices">Прайс-лист</button>
-  <button class="tab" data-tab="company">Реквізити</button>
 </div>
 
 <main id="app">Завантаження…</main>
@@ -262,8 +285,7 @@ const WOOD_SCHEMES = {"wood00": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAH7CAAAAABumstxAAA
 ============================================================ */
 const KEYS = {
   series:'doors:seriesV2', hingeRef:'doors:hingeRef', hiddenExtras:'doors:hiddenExtrasV3', trimExtras:'doors:trimExtrasV1',
-  handles:'doors:handles', company:'doors:company', companies:'doors:companiesV1', activeCompanyId:'doors:activeCompanyId', currentObject:'doors:currentObject', invoices:'doors:invoices', specs:'doors:specs',
-  finalClientMode:'doors:finalClientMode', finalClientPercent:'doors:finalClientPercent'
+  handles:'doors:handles', 
 };
 
 // --- Firebase / Firestore: спільне хмарне сховище на всю команду ---
@@ -306,6 +328,60 @@ async function storeSet(key, value){
     catch(e){ console.error('Firestore set failed (saved locally only)', key, e); }
   }
 }
+// --- Специфікації: кожна зберігається ОКРЕМИМ записом (колекція doorsSpecs), щоб кілька менеджерів
+// одночасно в різних специфікаціях не перезаписували чужі зміни.
+const SPEC_COLL = 'doorsSpecs';
+const SPEC_LS_PREFIX = 'doorsCalc:spec:';
+async function specsLoadAll(){
+  if(_fsDb){
+    try{
+      const snap = await _fsDb.collection(SPEC_COLL).get();
+      const out = [];
+      snap.forEach(d=>{
+        try{
+          const data = d.data(); const sp = JSON.parse(data.value);
+          if(sp && sp.id){ out.push(sp); try{ localStorage.setItem(SPEC_LS_PREFIX+sp.id, data.value); }catch(e){} }
+        }catch(e){ console.error('bad spec doc', d.id, e); }
+      });
+      return out;
+    }catch(e){ console.error('Firestore specs get failed, using local cache', e); }
+  }
+  const out = [];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith(SPEC_LS_PREFIX)){ try{ const sp = JSON.parse(localStorage.getItem(k)); if(sp && sp.id) out.push(sp); }catch(e){} }
+    }
+  }catch(e){}
+  return out;
+}
+async function specLoadOne(id){
+  if(_fsDb){
+    try{
+      const d = await _fsDb.collection(SPEC_COLL).doc(id).get();
+      if(!d.exists) return null;
+      const sp = JSON.parse(d.data().value);
+      try{ localStorage.setItem(SPEC_LS_PREFIX+id, d.data().value); }catch(e){}
+      return sp;
+    }catch(e){ console.error('Firestore spec get failed', id, e); }
+  }
+  try{ const v = localStorage.getItem(SPEC_LS_PREFIX+id); return v ? JSON.parse(v) : null; }catch(e){ return null; }
+}
+async function persistSpec(sp){
+  const json = JSON.stringify(sp);
+  try{ localStorage.setItem(SPEC_LS_PREFIX+sp.id, json); }catch(e){ console.error('local cache set failed', e); }
+  if(_fsDb){
+    try{ await _fsDb.collection(SPEC_COLL).doc(sp.id).set({value: json, updatedAt: Date.now()}); }
+    catch(e){ console.error('Firestore spec set failed (saved locally only)', sp.id, e); }
+  }
+}
+async function specDeleteDoc(id){
+  try{ localStorage.removeItem(SPEC_LS_PREFIX+id); }catch(e){}
+  if(_fsDb){
+    try{ await _fsDb.collection(SPEC_COLL).doc(id).delete(); }
+    catch(e){ console.error('Firestore spec delete failed', id, e); }
+  }
+}
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function roundTo5(v){ const n=parseFloat(v); if(!isFinite(n)) return null; return Math.round(n/5)*5; }
 function widthSurchargeDisplayThreshold(base, steps){
@@ -316,24 +392,6 @@ function widthSurchargeDisplayThreshold(base, steps){
   return 900 + (steps-2)*100;
 }
 let _suppressDimBlur = false; // true під час перемальовування, яке ми самі запустили через oninput — щоб не плутати це зі справжньою втратою фокусу користувачем
-function getActiveCompany(){ return state.companies.find(c=>c.id===state.activeCompanyId) || state.companies[0] || {name:'',requisites:'',phone:'',address:''}; }
-function applyFinalClientMarkup(item){
-  // Перераховує item.unit/item.details з item.baseUnit/item.baseDetails під поточний стан
-  // перемикача "Конечник" — викликається і при додаванні нової двері, і при вмиканні/вимиканні
-  // самого перемикача для всіх уже доданих дверей одразу.
-  // Старі двері (додані до появи цієї фічі) не мають baseUnit/baseDetails — one-time міграція:
-  // те, що в них зараз лежить у unit/details, і стає їхньою базою.
-  if(item.baseUnit==null) item.baseUnit = item.unit;
-  if(item.baseDetails==null) item.baseDetails = item.details||[];
-  const pct = state.finalClientMode ? (parseFloat(state.finalClientPercent)||0) : 0;
-  if(pct>0){
-    item.unit = item.baseUnit*(1+pct/100);
-    item.details = item.baseDetails;
-  } else {
-    item.unit = item.baseUnit;
-    item.details = item.baseDetails;
-  }
-}
 function money(n){ return (Math.round((n||0)*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2}); }
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function colorField(prefix, key, label, options, val, custom){
@@ -348,6 +406,60 @@ function colorField(prefix, key, label, options, val, custom){
   </div>`;
 }
 function colorValue(val, custom){ return val==='__custom__' ? (custom||'').trim() : val; }
+
+// Фурнітура: колір замка, завіс і ущільнювача. Перший вибір кольору одного елемента автоматично ставить
+// той самий колір іншим двом (якщо такий колір для них доступний), після цього кожен змінюється окремо.
+const HW_COLOR_OPTS = {lockColor:['Сірий','Чорний'], hingeColor:['Сірий','Чорний'], sealColor:['Білий','Сірий','Чорний']};
+const HW_COLOR_KEYS = Object.keys(HW_COLOR_OPTS);
+const LOCK_TYPE_OPTS = {hidden:['AGB стандарт','AGB тачлок','Замок замовника'], trim:['AGB стандарт','AGB тачлок','Замок замовника']};
+function setHardwareColor(f, key, val){
+  // Лише ПЕРШИЙ вибір кольору фурнітури в цій двері ставиться всім трьом елементам; далі кожен
+  // змінюється окремо (інакше не можна було б зробити, напр., сірий замок + чорні завіси + білий ущільнювач).
+  // Прапорець скидається після додавання дверей в об'єкт.
+  const propagate = !f.hwTouched;
+  f.hwTouched = true;
+  f[key] = val;
+  if(!propagate) return;
+  HW_COLOR_KEYS.forEach(k=>{
+    if(k===key) return;
+    if(val==='__custom__'){ f[k]='__custom__'; f[k+'Custom']=f[key+'Custom']||''; }
+    else if(HW_COLOR_OPTS[k].includes(val)){ f[k]=val; }
+  });
+}
+function setHardwareColorCustom(f, key, text){
+  const prev = f[key+'Custom']||'';
+  f[key+'Custom'] = text;
+  // ті елементи, що досі мають такий самий "свій" колір, змінюються разом
+  HW_COLOR_KEYS.forEach(k=>{ if(k!==key && f[k]==='__custom__' && (f[k+'Custom']||'')===prev) f[k+'Custom']=text; });
+}
+function renderHardwareBlock(prefix, kind, f, calc, showHinges, showColors){
+  if(!showHinges && !showColors) return '';
+  const hingeRow = showHinges ? `
+    <div class="row2">
+      <div class="field">
+        <label>Завіси</label>
+        <select id="${prefix}_hingetype">${state.hingeRef.map(h=>`<option value="${h.code}" ${h.code===calc.hingeType?'selected':''}>${esc(h.name)}${h.maxWeightPair?' (до '+h.maxWeightPair+'кг/пара)':''}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Кіл-сть завіс</label><input type="text" inputmode="numeric" id="${prefix}_hingeqty" value="${calc.hingeQty}"></div>
+    </div>` : '';
+  const lockField = `
+      <div class="field">
+        <label>Замок</label>
+        <select id="${prefix}_locktype">
+          ${LOCK_TYPE_OPTS[kind].map(o=>`<option value="${esc(o)}" ${f.lockType===o?'selected':''}>${esc(o)}</option>`).join('')}
+        </select>
+        ${f.lockType==='Замок замовника' ? `<input type="text" id="${prefix}_lockCustomText" value="${esc(f.lockCustomText||'')}" placeholder="Який замок врізати (модель/опис)" style="margin-top:6px;"><div class="fhint">Замок клієнта — врізаємо отвір, гарантія на цей замок не поширюється.</div>` : ''}
+      </div>`;
+  const colorsRow = showColors ? `
+    <div class="row4">
+      ${lockField}
+      ${colorField(prefix,'lockColor','Колір замку',HW_COLOR_OPTS.lockColor,f.lockColor,f.lockColorCustom)}
+      ${colorField(prefix,'hingeColor','Колір завіс',HW_COLOR_OPTS.hingeColor,f.hingeColor,f.hingeColorCustom)}
+      ${colorField(prefix,'sealColor','Колір ущільнювача',HW_COLOR_OPTS.sealColor,f.sealColor,f.sealColorCustom)}
+    </div>
+    <div class="hw-hint">Перший вибраний колір ставиться всій фурнітурі, далі кожен елемент (замок, завіси, ущільнювач) змінюється окремо.</div>` : '';
+  return `<div class="hw-block"><div class="hw-title">Фурнітура</div>${hingeRow}${colorsRow}</div>`;
+}
 
 /* ============================================================
    SEED DATA — transcribed from the supplied price-list PDFs (some
@@ -553,30 +665,30 @@ function buildSeed(){
   const al1=uid(), al2=uid(), al3=uid();
   series.push({
     id:uid(), name:'Alum 40', kind:'trim', frameMatrix:'8675',
-    note:'Ціна = ціна моделі WOOD 40 + надбавка за алюмінієвий каркас. ПЕРЕВІРТЕ надбавки для вилок 2300/2500мм — поки відомо лише +55€ до 2050мм.',
+    note:'Ціна = ціна моделі WOOD 40 + надбавка за алюмінієвий каркас: +60€ до 2050мм, +90€ до 2300мм, +149€ до 2500мм.',
     widthSurcharge:{enabled:true, baseWidth:815, step:100, percent:15, maxWidth:1100}, allowNormalOpening:true, allowInsideOpening:false, allowAsymFinish:false,
     insideOpeningAddon:0, insideOpeningNote:'40мм — тільки звичайне відкривання (на себе).',
-    alumFrameAddon:{[al1]:55, [al2]:0, [al3]:0},
+    alumFrameAddon:{[al1]:60, [al2]:90, [al3]:149},
     tiers:[{id:al1,label:'до 800×2050мм',maxWidth:800,maxHeight:2050},{id:al2,label:'до 800×2300мм',maxWidth:800,maxHeight:2300},{id:al3,label:'до 800×2500мм',maxWidth:800,maxHeight:2500}],
     rows: buildWoodRows(al1,al2,al3,[2,3,4],'K')
   });
   const bl1=uid(), bl2=uid(), bl3=uid();
   series.push({
     id:uid(), name:'Alum 55 Light', kind:'trim', frameMatrix:'8670',
-    note:'Ціна = ціна моделі WOOD 40 + надбавка за алюмінієвий каркас. ПЕРЕВІРТЕ надбавки для вилок 2300/2500мм, а також кількість завіс — поки відомо лише +55€ до 2050мм (за аналогією з Alum 40).',
+    note:'Ціна = ціна моделі WOOD 40 + надбавка за алюмінієвий каркас: +60€ до 2050мм, +90€ до 2300мм, +149€ до 2500мм. ПЕРЕВІРТЕ кількість завіс (за аналогією з Alum 40).',
     widthSurcharge:{enabled:true, baseWidth:815, step:100, percent:15, maxWidth:1100}, allowNormalOpening:true, allowInsideOpening:true, allowAsymFinish:false,
     insideOpeningAddon:18, insideOpeningNote:'55мм Light — універсальна, доступні обидва варіанти відкривання.',
-    alumFrameAddon:{[bl1]:55, [bl2]:0, [bl3]:0},
+    alumFrameAddon:{[bl1]:60, [bl2]:90, [bl3]:149},
     tiers:[{id:bl1,label:'до 800×2050мм',maxWidth:800,maxHeight:2050},{id:bl2,label:'до 800×2300мм',maxWidth:800,maxHeight:2300},{id:bl3,label:'до 800×2500мм',maxWidth:800,maxHeight:2500}],
     rows: buildWoodRows(bl1,bl2,bl3,[2,3,4],'K')
   });
   const cl1=uid(), cl2=uid(), cl3=uid();
   series.push({
     id:uid(), name:'Alum 55 Standart', kind:'trim', frameMatrix:'222122',
-    note:'Ціна = ціна моделі WOOD 40 + надбавка за алюмінієвий каркас. ПЕРЕВІРТЕ надбавки для вилок 2300/2500мм, а також кількість завіс — поки відомо лише +55€ до 2050мм (за аналогією з Alum 40).',
+    note:'Ціна = ціна моделі WOOD 40 + надбавка за алюмінієвий каркас: +60€ до 2050мм, +90€ до 2300мм, +149€ до 2500мм. ПЕРЕВІРТЕ кількість завіс (за аналогією з Alum 40).',
     widthSurcharge:{enabled:true, baseWidth:815, step:100, percent:15, maxWidth:1100}, allowNormalOpening:true, allowInsideOpening:true, allowAsymFinish:false,
     insideOpeningAddon:18, insideOpeningNote:'55мм Standart — універсальна, доступні обидва варіанти відкривання.',
-    alumFrameAddon:{[cl1]:55, [cl2]:0, [cl3]:0},
+    alumFrameAddon:{[cl1]:60, [cl2]:90, [cl3]:149},
     tiers:[{id:cl1,label:'до 800×2050мм',maxWidth:800,maxHeight:2050},{id:cl2,label:'до 800×2300мм',maxWidth:800,maxHeight:2300},{id:cl3,label:'до 800×2500мм',maxWidth:800,maxHeight:2500}],
     rows: buildWoodRows(cl1,cl2,cl3,[2,3,4],'K')
   });
@@ -605,7 +717,6 @@ const SEED_HIDDEN_EXTRAS = [
 ];
 
 const SEED_TRIM_EXTRAS = [
-  {id:uid(), name:'Алюмінієвий каркас полотна (до 2050мм)', price:55, unit:'fixed'},
   {id:uid(), name:'Фарбування темніше за RAL 7038', price:25, unit:'fixed'},
   {id:uid(), name:'Обшивка отвору 100мм', price:80, unit:'fixed'},
   {id:uid(), name:'Обшивка отвору 200мм', price:97, unit:'fixed'},
@@ -619,12 +730,8 @@ const SEED_TRIM_EXTRAS = [
 ============================================================ */
 let state = {
   series:[], hingeRef:[], hiddenExtras:[], trimExtras:[],
-  company:{name:'', requisites:'', phone:'', address:''},
-  companies:[], activeCompanyId:'',
-  finalClientMode:false, finalClientPercent:'20',
   boxSpec:{name:'Alum 55 x 43', matrix:'8665'},
-  currentObject:{client:'', object:'', items:[]},
-  invoices:[], specifications:[], tab:'calcHidden', viewInvoiceId:null, viewSpecId:null, specPicker:false,
+  specifications:[], lastRate:'52,5', tab:'specs', lastCalcTab:'calcHidden', activeSpecId:null, viewSpecId:null,
   hf:{ seriesId:'', rowId:'', width:'800', height:'2000', hingeType:'', hingeQty:'', manualPrice:'', extraIds:[], extraQty:{}, qty:1,
        opening:'', openingSide:'left',
        profileColor:'Чорний (9005)', profileColorCustom:'',
@@ -633,10 +740,10 @@ let state = {
        lockColor:'Сірий', lockColorCustom:'',
        doorColor:'Білий', doorColorCustom:'',
        sealColor:'Білий', sealColorCustom:'',
-       handleModel:'Ручка 1', handleColor:'Сірий', handleColorCustom:'', faceFinish:'', backFinish:'' },
+       faceFinish:'', backFinish:'' },
   tf:{ seriesId:'', rowId:'', width:'800', height:'2100', hingeType:'', hingeQty:'', manualPrice:'', extraIds:[], extraQty:{}, opening:'', openingSide:'left', openingDepth:'', trimPlankWidth:'', modelGroup:'a', doorColorRal:'', trimModelImageId:'', lyshtvaSets:'2',
        alumInsert:'ні', glassInsertA:'ні', insertColor:'Чорний', insertColorCustom:'', glassColor:'Чорний', glassColorCustom:'', woodSchemeDims:{},
-       sealColor:'Білий', sealColorCustom:'', lockColor:'Сірий', lockColorCustom:'', hingeColor:'Сірий', hingeColorCustom:'', handleColor:'Сірий', handleColorCustom:'', profileColor:'Чорний', profileColorCustom:'', qty:1 }
+       sealColor:'Білий', sealColorCustom:'', lockType:'AGB стандарт', lockCustomText:'', lockColor:'Сірий', lockColorCustom:'', hingeColor:'Сірий', hingeColorCustom:'', profileColor:'Чорний', profileColorCustom:'', qty:1 }
 };
 
 async function loadAll(){
@@ -672,28 +779,57 @@ async function loadAll(){
   }
   state.hiddenExtras= await storeGet(KEYS.hiddenExtras, null)?? SEED_HIDDEN_EXTRAS;
   state.trimExtras  = await storeGet(KEYS.trimExtras, null)  ?? SEED_TRIM_EXTRAS;
-  const storedCompanies = await storeGet(KEYS.companies, null);
-  if(Array.isArray(storedCompanies) && storedCompanies.length>0){
-    state.companies = storedCompanies;
-  } else {
-    // Міграція зі старого одинарного формату реквізитів, якщо він є
-    const oldCompany = await storeGet(KEYS.company, null);
-    state.companies = [oldCompany && (oldCompany.name||oldCompany.requisites||oldCompany.phone||oldCompany.address)
-      ? {id:uid(), ...oldCompany}
-      : {id:uid(), name:'', requisites:'', phone:'', address:''}];
-    await storeSet(KEYS.companies, state.companies);
+  // Одноразова міграція: дод. опції прихованого монтажу та дверей зі лиштвою тепер спільні.
+  // Кожному списку дописуємо опції з іншого (за назвою). Далі списки редагуються окремо у Прайс-листі.
+  const extraKey = n=> String(n||'').toLowerCase().replace(/\s+/g,' ').replace('мдф полотна ','').trim(); // "Фарбування МДФ полотна темніше за RAL 7038" = "Фарбування темніше за RAL 7038"
+  if(!(await storeGet('doors:extrasUnionV1', null))){
+    const addMissing = (to, from)=>{
+      const have = new Set(to.map(e=>extraKey(e.name))); let changed = false;
+      from.forEach(e=>{ const k=extraKey(e.name); if(!have.has(k)){ to.push({...e, id:uid()}); have.add(k); changed = true; } });
+      return changed;
+    };
+    const hSnap = state.hiddenExtras.slice(), tSnap = state.trimExtras.slice();
+    state.hiddenExtras = state.hiddenExtras.slice(); state.trimExtras = state.trimExtras.slice();
+    const chH = addMissing(state.hiddenExtras, tSnap), chT = addMissing(state.trimExtras, hSnap);
+    if(chH) await storeSet(KEYS.hiddenExtras, state.hiddenExtras);
+    if(chT) await storeSet(KEYS.trimExtras, state.trimExtras);
+    await storeSet('doors:extrasUnionV1', true);
   }
-  state.activeCompanyId = (await storeGet(KEYS.activeCompanyId, null)) || state.companies[0].id;
-  if(!state.companies.find(c=>c.id===state.activeCompanyId)) state.activeCompanyId = state.companies[0].id;
+  // Одноразово: нові надбавки за алюмінієвий каркас (до 2050мм — 60€, до 2300мм — 90€, до 2500мм — 149€)
+  // і видалення дод. опції "Алюмінієвий каркас полотна", яка дублювала серії Alum.
+  if(!(await storeGet('doors:alumFramePricesV1', null))){
+    const ALUM_BY_H = {2050:60, 2300:90, 2500:149};
+    let chS = false;
+    state.series.filter(sr=>sr.kind==='trim' && /^alum/i.test(sr.name) && sr.alumFrameAddon).forEach(sr=>{
+      (sr.tiers||[]).forEach(t=>{ const v = ALUM_BY_H[t.maxHeight]; if(v!=null && sr.alumFrameAddon[t.id]!==v){ sr.alumFrameAddon[t.id]=v; chS = true; } });
+      if(sr.note && sr.note.includes('поки відомо лише +55€')){
+        sr.note = 'Ціна = ціна моделі WOOD 40 + надбавка за алюмінієвий каркас: +60€ до 2050мм, +90€ до 2300мм, +149€ до 2500мм.'+(/^alum 55/i.test(sr.name)?' ПЕРЕВІРТЕ кількість завіс (за аналогією з Alum 40).':'');
+        chS = true;
+      }
+    });
+    if(chS) await storeSet(KEYS.series, state.series);
+    const isAlumExtra = e=> extraKey(e.name).startsWith('алюмінієвий каркас полотна');
+    if(state.hiddenExtras.some(isAlumExtra)){ state.hiddenExtras = state.hiddenExtras.filter(e=>!isAlumExtra(e)); await storeSet(KEYS.hiddenExtras, state.hiddenExtras); }
+    if(state.trimExtras.some(isAlumExtra)){ state.trimExtras = state.trimExtras.filter(e=>!isAlumExtra(e)); await storeSet(KEYS.trimExtras, state.trimExtras); }
+    await storeSet('doors:alumFramePricesV1', true);
+  }
+  // Одноразово: однаковий порядок дод. опцій на обох вкладках (за порядком списку прихованого монтажу;
+  // опції, яких там немає, лишаються в кінці у своєму порядку).
+  if(!(await storeGet('doors:extrasOrderV1', null))){
+    const pos = new Map(state.hiddenExtras.map((e,i)=>[extraKey(e.name), i]));
+    const rank = (e,i)=> pos.has(extraKey(e.name)) ? pos.get(extraKey(e.name)) : 1e6+i;
+    const sorted = state.trimExtras.map((e,i)=>({e, r:rank(e,i)})).sort((a,b)=>a.r-b.r).map(x=>x.e);
+    if(sorted.some((e,i)=>e!==state.trimExtras[i])){
+      state.trimExtras = sorted;
+      await storeSet(KEYS.trimExtras, state.trimExtras);
+    }
+    await storeSet('doors:extrasOrderV1', true);
+  }
   state.boxSpec     = await storeGet('doors:boxSpec', null)  ?? state.boxSpec;
-  state.currentObject = await storeGet(KEYS.currentObject, null) ?? state.currentObject;
-  // Захист від зіпсованих/старих записів (без baseUnit/baseDetails або з details=undefined) —
-  // приводимо кожну позицію до робочого вигляду одразу при завантаженні.
-  (state.currentObject.items||[]).forEach(it=>{ if(it.details==null) it.details = []; if(it.baseDetails==null) it.baseDetails = it.details; if(it.baseUnit==null) it.baseUnit = it.unit; });
-  state.finalClientMode = await storeGet(KEYS.finalClientMode, null) ?? state.finalClientMode;
-  state.finalClientPercent = await storeGet(KEYS.finalClientPercent, null) ?? state.finalClientPercent;
-  state.invoices    = await storeGet(KEYS.invoices, null)    ?? [];
-  state.specifications = await storeGet(KEYS.specs, null)    ?? [];
+  state.lastRate = String((await storeGet('doors:lastRate', null)) ?? '52,5');
+  state.specifications = await specsLoadAll();
+  try{ state.activeSpecId = localStorage.getItem('doorsCalc:activeSpecId') || null; }catch(e){ state.activeSpecId = null; }
+  if(state.activeSpecId && !state.specifications.find(x=>x.id===state.activeSpecId)) state.activeSpecId = null;
 
   initCalcForm(state.hf, 'hidden');
   initCalcForm(state.tf, 'trim');
@@ -1258,7 +1394,6 @@ function buildDetails(calc, kind, f){
     lines.push('Колір профілю: '+colorValue(f.profileColor,f.profileColorCustom));
     lines.push('Замок: '+f.lockType+(f.lockType==='Замок замовника' && f.lockCustomText ? ' — '+f.lockCustomText+' (без гарантії)' : '')+', колір: '+colorValue(f.lockColor,f.lockColorCustom));
     lines.push('Колір ущільнювача: '+colorValue(f.sealColor,f.sealColorCustom));
-    lines.push('Ручка: '+f.handleModel+', колір '+colorValue(f.handleColor,f.handleColorCustom));
   }
   if(kind==='trim' && calc.series.insideOpeningAddon!=null){
     const modelCatalog = getTrimModelCatalog();
@@ -1274,9 +1409,8 @@ function buildDetails(calc, kind, f){
     if(calc.row && calc.row.modelGroup==='a' && f.glassInsertA==='так') lines.push('Скляна вставка: так, колір — '+colorValue(f.glassColor,f.glassColorCustom));
     if(calc.row && calc.row.modelGroup==='b') lines.push('Колір скла: '+colorValue(f.glassColor,f.glassColorCustom));
     lines.push('Колір ущільнювача: '+colorValue(f.sealColor,f.sealColorCustom));
-    lines.push('Колір замку: '+colorValue(f.lockColor,f.lockColorCustom));
+    lines.push('Замок: '+(f.lockType||'AGB стандарт')+(f.lockType==='Замок замовника' && f.lockCustomText ? ' — '+f.lockCustomText+' (без гарантії)' : '')+', колір: '+colorValue(f.lockColor,f.lockColorCustom));
     lines.push('Колір завіс: '+colorValue(f.hingeColor,f.hingeColorCustom));
-    lines.push('Колір ручки: '+colorValue(f.handleColor,f.handleColorCustom));
     if(calc.series && /^alum/i.test(calc.series.name)) lines.push('Колір профілю: '+colorValue(f.profileColor,f.profileColorCustom));
   }
   if(calc.widthSurchargeAmount>0) lines.push('Надбавка за ширину понад '+widthSurchargeDisplayThreshold(calc.series.widthSurcharge.baseWidth, calc.widthSurchargeSteps)+'мм: +'+(Math.round(calc.extraWidthPercent*100)/100)+'% ('+money(calc.widthSurchargeAmount)+' '+CUR+')');
@@ -1295,14 +1429,11 @@ function render(){
   const scrollY = window.scrollY;
 
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===state.tab));
-  document.getElementById('companyHeaderName').textContent = getActiveCompany().name || 'Двері — калькулятор';
   if(state.tab==='calcHidden') app.innerHTML = renderCalcGeneric('hidden');
   else if(state.tab==='calcTrim') app.innerHTML = renderCalcGeneric('trim');
-  else if(state.tab==='object') app.innerHTML = renderObject();
   else if(state.tab==='prices') app.innerHTML = renderPrices();
-  else if(state.tab==='company') app.innerHTML = renderCompany();
-  else if(state.tab==='invoices') app.innerHTML = state.viewInvoiceId ? renderInvoiceView(state.viewInvoiceId) : renderInvoicesList();
   else if(state.tab==='specs') app.innerHTML = state.viewSpecId ? renderSpecView(state.viewSpecId) : renderSpecsList();
+  app.classList.toggle('wide', state.tab==='specs'); // у вкладці специфікацій ширша робоча область, щоб таблицю не треба було гортати
   attachHandlers();
 
   if(restoreId){
@@ -1312,7 +1443,32 @@ function render(){
   window.scrollTo(0, scrollY);
 }
 
+function specCountDoors(sp){
+  const L = specGetLists(sp);
+  return [L.h, L.t].reduce((n,a)=> n + (a||[]).filter(e=>e.type==='door').length, 0);
+}
+function activeSpec(){ return state.activeSpecId ? (state.specifications.find(x=>x.id===state.activeSpecId)||null) : null; }
+function setActiveSpec(id){
+  state.activeSpecId = id;
+  try{ if(id) localStorage.setItem('doorsCalc:activeSpecId', id); else localStorage.removeItem('doorsCalc:activeSpecId'); }catch(e){}
+}
+function renderActiveSpecBanner(){
+  const sp = activeSpec();
+  if(!sp){
+    return `<div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; border-color:#C0392B; background:#FBEDEB;">
+      <div><strong>Специфікацію не вибрано.</strong> Створіть нову або відкрийте існуючу у вкладці «Специфікації» — інакше двері нікуди додавати.</div>
+      <button class="btn btn-primary" data-goto-specs="1">До специфікацій</button>
+    </div>`;
+  }
+  return `<div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; border-color:var(--copper); background:#FBF3EC;">
+    <div>Додаєте в специфікацію: <strong>№ ${esc(sp.number)||'без номера'}</strong> · ${specCountDoors(sp)} дв.</div>
+    <button class="btn btn-ghost" data-goto-spec="${sp.id}">Відкрити специфікацію</button>
+  </div>`;
+}
 function renderCalcGeneric(kind){
+  return renderActiveSpecBanner() + renderCalcGenericInner(kind);
+}
+function renderCalcGenericInner(kind){
   const prefix = kind==='hidden' ? 'h' : 't';
   const f = kind==='hidden' ? state.hf : state.tf;
   const pool = state.series.filter(s=>s.kind===kind);
@@ -1509,37 +1665,7 @@ function renderCalcGeneric(kind){
       <div class="field" style="max-width:200px;"><label>Ціна вручну, ${CUR}</label><input type="text" inputmode="decimal" id="${prefix}_manualprice" value="${esc(f.manualPrice)}"></div>
     ` : ''}
 
-    ${showHinges ? `
-    <div class="row2">
-      <div class="field">
-        <label>Завіси</label>
-        <select id="${prefix}_hingetype">${state.hingeRef.map(h=>`<option value="${h.code}" ${h.code===calc.hingeType?'selected':''}>${esc(h.name)}${h.maxWeightPair?' (до '+h.maxWeightPair+'кг/пара)':''}</option>`).join('')}</select>
-      </div>
-      <div class="field"><label>Кіл-сть завіс</label><input type="text" inputmode="numeric" id="${prefix}_hingeqty" value="${calc.hingeQty}"></div>
-    </div>
-    ` : ''}
-
-    ${kind==='hidden' ? `
-    <div class="row4">
-      <div class="field">
-        <label>Замок</label>
-        <select id="${prefix}_locktype">
-          ${['AGB стандарт','AGB тачлок','Замок замовника'].map(o=>`<option value="${esc(o)}" ${f.lockType===o?'selected':''}>${esc(o)}</option>`).join('')}
-        </select>
-        ${f.lockType==='Замок замовника' ? `<input type="text" id="${prefix}_lockCustomText" value="${esc(f.lockCustomText||'')}" placeholder="Який замок врізати (модель/опис)" style="margin-top:6px;"><div class="fhint">Замок клієнта — врізаємо отвір, гарантія на цей замок не поширюється.</div>` : ''}
-      </div>
-      ${colorField(prefix,'lockColor','Колір замка',['Сірий','Чорний'],f.lockColor,f.lockColorCustom)}
-      ${colorField(prefix,'hingeColor','Колір завіс',['Сірий','Чорний'],f.hingeColor,f.hingeColorCustom)}
-      ${colorField(prefix,'sealColor','Колір ущільнювача',['Білий','Сірий','Чорний'],f.sealColor,f.sealColorCustom)}
-    </div>
-    <div class="row2">
-      <div class="field">
-        <label>Ручка</label>
-        <select id="${prefix}_handlemodel">${['Ручка 1','Ручка 2','Ручка 3'].map(o=>`<option value="${esc(o)}" ${f.handleModel===o?'selected':''}>${esc(o)}</option>`).join('')}</select>
-      </div>
-      ${colorField(prefix,'handleColor','Колір ручки',['Сірий','Чорний'],f.handleColor,f.handleColorCustom)}
-    </div>
-    ` : ''}
+    ${renderHardwareBlock(prefix, kind, f, calc, showHinges, kind==='hidden' || !!(series && series.insideOpeningAddon!=null))}
 
     ${kind==='trim' && series && series.insideOpeningAddon!=null ? `
     <div class="row2">
@@ -1586,12 +1712,6 @@ function renderCalcGeneric(kind){
     </div>
     ` : ''}
     ${kind==='trim' && selectedTrimGroup==='b' ? colorField(prefix,'glassColor','Колір скла',['Чорний','Білий','Дзеркало'],f.glassColor,f.glassColorCustom) : ''}
-    <div class="row4">
-      ${colorField(prefix,'sealColor','Колір ущільнювача',['Білий','Сірий','Чорний'],f.sealColor,f.sealColorCustom)}
-      ${colorField(prefix,'lockColor','Колір замку',['Сірий','Чорний'],f.lockColor,f.lockColorCustom)}
-      ${colorField(prefix,'hingeColor','Колір завіс',['Сірий','Чорний'],f.hingeColor,f.hingeColorCustom)}
-      ${colorField(prefix,'handleColor','Колір ручки',['Сірий','Чорний'],f.handleColor,f.handleColorCustom)}
-    </div>
     ${series && /^alum/i.test(series.name) ? colorField(prefix,'profileColor','Колір профілю',['Сірий','Чорний'],f.profileColor,f.profileColorCustom) : ''}
     ` : ''}
 
@@ -1621,55 +1741,7 @@ function renderCalcGeneric(kind){
       <div class="amount" style="color:var(--copper-dark);">${money(calc.unit*(parseInt(f.qty)||1))} ${CUR}</div>
     </div>` : ''}
 
-    <button class="btn btn-primary" data-add-item="${kind}" ${(!calc || calc.incomplete || !rows.length)?'disabled':''}>Додати в об'єкт →</button>
-  </div>`;
-}
-
-function renderObject(){
-  const o = state.currentObject;
-  const items = o.items||[];
-  const total = items.reduce((s,i)=>s+i.unit*i.qty,0);
-  return `
-  <div class="card">
-    <div class="card-title">Дані об'єкта</div>
-    <div class="row2">
-      <div class="field"><label>Клієнт</label><input id="o_client" value="${esc(o.client)}" placeholder="ПІБ або компанія"></div>
-      <div class="field"><label>Об'єкт / адреса</label><input id="o_object" value="${esc(o.object)}" placeholder="Адреса монтажу"></div>
-    </div>
-    <div class="field" style="margin-top:4px;">
-      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-        <input type="checkbox" id="o_finalClient" ${state.finalClientMode?'checked':''} style="width:16px; height:16px;">
-        Конечник
-      </label>
-      <div class="fhint" style="margin:2px 0 0;">Додає цю націнку (у %) до ціни всіх дверей в об'єкті — і вже доданих, і нових. Перерахунок відбувається одразу, при вмиканні/вимиканні або зміні відсотка.</div>
-      <input type="text" inputmode="decimal" id="o_finalClientPercent" value="${esc(state.finalClientPercent)}" placeholder="напр. 20" style="max-width:120px; margin-top:6px;" ${state.finalClientMode?'':'disabled'}>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-title">Двері в цьому об'єкті (${items.length})</div>
-    ${items.length===0 ? `<div class="empty"><p>Список порожній.</p><p>Перейдіть у калькулятор і додайте перші двері.</p></div>` : `
-    <div style="overflow-x:auto;">
-    <table>
-      <thead><tr><th>Тип / серія</th><th>Розмір</th><th>Деталі</th><th>Кіл-сть</th><th>Ціна/шт</th><th>Сума</th><th></th></tr></thead>
-      <tbody>
-        ${items.map(i=>`
-        <tr>
-          <td>${esc(i.title)}<br><span class="badge ${i.mount==='hidden'?'badge-hidden':'badge-trim'}">${i.mount==='hidden'?'прихований':'лиштва'}</span></td>
-          <td class="mono">${i.w}×${i.h}</td>
-          <td class="details-cell">${(i.details||[]).map(esc).join('<br>')}</td>
-          <td class="num">${i.qty}</td>
-          <td class="num">${money(i.unit)}</td>
-          <td class="num">${money(i.unit*i.qty)}</td>
-          <td><button class="icon-btn" data-remove-item="${i.uid}">✕</button></td>
-        </tr>`).join('')}
-        <tr class="total-row"><td colspan="5">Разом по об'єкту</td><td class="num">${money(total)} ${CUR}</td><td></td></tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="toolbar" style="margin-top:16px;">
-      <button class="btn btn-primary" id="btnMakeInvoice" ${items.length===0?'disabled':''}>Сформувати рахунок</button>
-      <button class="btn btn-ghost" id="btnClearObject">Очистити об'єкт</button>
-    </div>`}
+    <button class="btn btn-primary" data-add-item="${kind}" ${(!calc || calc.incomplete || !rows.length || !activeSpec())?'disabled':''}>В специфікацію →</button>
   </div>`;
 }
 
@@ -1823,92 +1895,6 @@ function renderExtrasCatalog(key, title){
   </div>`;
 }
 
-function renderCompany(){
-  const c = getActiveCompany();
-  return `
-  <div class="card">
-    <div class="card-title">Реквізити компанії (для рахунків)</div>
-    <div class="toolbar" style="margin-bottom:14px;">
-      ${state.companies.map(co=>`
-        <button class="btn ${co.id===state.activeCompanyId?'btn-primary':'btn-ghost'}" data-select-company="${co.id}">${esc(co.name)||'(без названия)'}${co.id===state.activeCompanyId?' ✓':''}</button>
-      `).join('')}
-      <button class="btn btn-ghost" id="btnNewCompany">+ Нові реквізити</button>
-    </div>
-    <div class="field"><label>Назва компанії / ФОП</label><input id="c_name" value="${esc(c.name)}"></div>
-    <div class="field"><label>Реквізити (ЄДРПОУ/ІПН, банк, рахунок — вільний текст)</label><textarea id="c_requisites" rows="3">${esc(c.requisites)}</textarea></div>
-    <div class="row2">
-      <div class="field"><label>Телефон</label><input id="c_phone" value="${esc(c.phone)}"></div>
-      <div class="field"><label>Адреса / цех</label><input id="c_address" value="${esc(c.address)}"></div>
-    </div>
-    <div class="toolbar">
-      <button class="btn btn-primary" id="btnSaveCompany">Зберегти</button>
-      ${state.companies.length>1 ? `<button class="btn btn-ghost" id="btnDeleteCompany">Видалити ці реквізити</button>` : ''}
-    </div>
-  </div>`;
-}
-
-function renderInvoicesList(){
-  const list = [...state.invoices].sort((a,b)=>b.createdAt-a.createdAt);
-  return `
-  <div class="card">
-    <div class="card-title">Збережені рахунки (${list.length})</div>
-    ${list.length===0?`<div class="empty"><p>Рахунків поки немає.</p><p>Зберіть двері у «Поточному об'єкті» і натисніть «Сформувати рахунок».</p></div>`:
-    list.map(inv=>`
-      <div class="invoice-list-item" data-view-invoice="${inv.id}">
-        <div><strong>№ ${esc(inv.number)}</strong> — ${esc(inv.client||'без клиента')}
-          <div class="meta">${esc(inv.object||'')} · ${esc(inv.date)} · ${inv.items.length} дв.</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span class="sum">${money(inv.total)} ${CUR}</span>
-          <button class="icon-btn" data-del-invoice="${inv.id}">✕</button>
-        </div>
-      </div>`).join('')}
-  </div>`;
-}
-
-function renderInvoiceView(id){
-  const inv = state.invoices.find(i=>i.id===id);
-  if(!inv) return renderInvoicesList();
-  const c = getActiveCompany();
-  return `
-  <div class="toolbar no-print">
-    <button class="btn btn-ghost" id="btnBackInvoices">← До списку рахунків</button>
-    <button class="btn btn-primary" id="btnPrintInvoice">Друк / Зберегти PDF</button>
-  </div>
-  <div class="invoice-sheet">
-    <div class="invoice-head">
-      <div><h2>Рахунок на оплату</h2>
-        <div class="company">${esc(c.name)}${c.requisites?'\n'+esc(c.requisites):''}${c.phone?'\n'+esc(c.phone):''}${c.address?'\n'+esc(c.address):''}</div>
-      </div>
-      <div class="num-date"><div class="mono">№ <input id="inv_number" class="inv-number-input mono" value="${esc(inv.number)}"></div><div>від ${esc(inv.date)}</div></div>
-    </div>
-    <div class="invoice-meta">
-      <div><span>Клієнт</span>${esc(inv.client)||'—'}</div>
-      <div><span>Об'єкт</span>${esc(inv.object)||'—'}</div>
-    </div>
-    <table class="invoice-table">
-      <thead><tr><th>№</th><th>Тип / серія</th><th>Розмір, мм</th><th>Деталі</th><th>Кіл-сть</th><th>Ціна</th><th>Сума</th></tr></thead>
-      <tbody>
-        ${inv.items.map((i,idx)=>`
-        <tr>
-          <td class="mono">${idx+1}</td>
-          <td>${esc(i.title)}</td>
-          <td class="mono">${i.w}×${i.h}</td>
-          <td class="details-cell">${(i.details||[]).map(esc).join('<br>')}</td>
-          <td class="num">${i.qty}</td>
-          <td class="num">${money(i.unit)}</td>
-          <td class="num">${money(i.unit*i.qty)}</td>
-        </tr>`).join('')}
-        <tr class="total-row"><td colspan="6">Разом до сплати</td><td class="num">${money(inv.total)} ${CUR}</td></tr>
-      </tbody>
-    </table>
-    <div class="invoice-footer">Рахунок сформовано автоматично. Підпис / печатка: ______________________</div>
-  </div>`;
-}
-
-/* ============================================================
-   SPECIFICATIONS
-============================================================ */
 const SPEC_DOOR_FIELDS = ['name','blockSize','panelSize','finish','profileColor','opening','hinge','hingeQty','boxType','handle','wc','lockMech','lockColor','sealColor','hingeColor'];
 const SPEC_PULLED_FIELDS = ['name','panelH','panelW','finish','profileColor','opening','hinge','hingeQty','boxType','lockMech','lockColor','sealColor','hingeColor'];
 const BLOCK_EXTRA_H = 44, BLOCK_EXTRA_W = 67; // fixed difference between block (короб) and panel (полотно) size — hidden-mount doors
@@ -1920,58 +1906,31 @@ function blankDoorEntry(){
 function blankAluCuttingDoorEntry(){
   return {id:uid(), type:'door', name:'', blockSize:'', panelSize:'', chetvVert:'', chetvHor:'', finish:'', profileColor:'', opening:'', hinge:'', hingeQty:'', boxType:'', handle:'Так', wc:'Ні', lockMech:'', lockColor:'', sealColor:'', hingeColor:''};
 }
-function buildAluCuttingSpecFromInvoice(invoice){
-  const entries = [];
-  let doorNum = 0;
-  const noteGroups = {}; // текст опції (без ціни) → список номерів дверей, що її використовують
-  const addOptionNote = (text)=>{
-    if(!noteGroups[text]) noteGroups[text] = [];
-    noteGroups[text].push(doorNum);
-  };
-  invoice.items.forEach(item=>{
-    if(item.type!=='hidden') return; // ця специфікація стосується лише різальника алюмінієвого профілю скритого монтажу
-    const qty = item.qty||1;
-    for(let i=0;i<qty;i++){
-      const e = blankAluCuttingDoorEntry();
-      const sp = item.spec||{};
-      e.name = (sp.profileName||item.title) + (sp.frameMatrix?' мат. '+sp.frameMatrix:'');
-      e.panelSize = item.h+'×'+item.w;
-      e.blockSize = (item.h+BLOCK_EXTRA_H)+'×'+(item.w+BLOCK_EXTRA_W);
-      e.finish = (sp.faceFinish && sp.backFinish) ? (sp.faceFinish===sp.backFinish ? sp.faceFinish : sp.faceFinish+' / '+sp.backFinish) : (sp.finishLabel||'');
-      e.profileColor = sp.profileColor||'';
-      e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Праве':'Ліве')) : (sp.openingSide==='right'?'Праве':'Ліве');
-      e.hinge = hingeNameShort(sp.hingeCode||'');
-      e.hingeQty = sp.hingeQty;
-      e.boxType = state.boxSpec.name + (state.boxSpec.matrix?' мат. '+state.boxSpec.matrix:'');
-      e.handle = 'Так';
-      e.wc = 'Ні';
-      e.lockMech = sp.lockType + (sp.lockType==='Замок замовника' && sp.lockCustomText ? ' — '+sp.lockCustomText : '');
-      e.lockColor = sp.lockColor;
-      e.sealColor = sp.sealColor;
-      e.hingeColor = sp.hingeColor;
-      // Розрахунок: стойова — від висоти полотна, поперечна — від ширини полотна, надбавка на
-      // поперечну залежить від кольору профілю (чорний/сірий — трохи різні через товщину плівки).
-      const h = parseFloat(item.h)||0, w = parseFloat(item.w)||0;
-      const isGrey = /сір/i.test(e.profileColor||'');
-      e.chetvVert = h ? (h-12.5) : '';
-      e.chetvHor = w ? (w-(isGrey?24.3:23.9)) : '';
-      entries.push(e);
-      doorNum++;
-      if(sp.widthSurchargeAmount>0){
-        addOptionNote('надбавка за ширину понад '+widthSurchargeDisplayThreshold(sp.widthSurchargeBase, sp.widthSurchargeSteps)+'мм');
-      }
-      if(sp.selectedExtras){
-        sp.selectedExtras.forEach(ex=>{
-          addOptionNote(ex.name+(ex.qty?' × '+ex.qty:''));
-        });
-      }
-    }
-  });
-  Object.keys(noteGroups).forEach(text=>{
-    entries.push({id:uid(), type:'note', text:'Позиція: '+noteGroups[text].join(',')+' - Опція: '+text});
-  });
-  entries.push({id:uid(), type:'note', text:'Шильда WD'});
-  return entries;
+function buildAluDoorEntry(item){
+  const e = blankAluCuttingDoorEntry();
+  const sp = item.spec||{};
+  e.name = (sp.profileName||item.title) + (sp.frameMatrix?' мат. '+sp.frameMatrix:'');
+  e.panelSize = item.h+'×'+item.w;
+  e.blockSize = (item.h+BLOCK_EXTRA_H)+'×'+(item.w+BLOCK_EXTRA_W);
+  e.finish = (sp.faceFinish && sp.backFinish) ? (sp.faceFinish===sp.backFinish ? sp.faceFinish : sp.faceFinish+' / '+sp.backFinish) : (sp.finishLabel||'');
+  e.profileColor = sp.profileColor||'';
+  e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Праве':'Ліве')) : (sp.openingSide==='right'?'Праве':'Ліве');
+  e.hinge = hingeNameShort(sp.hingeCode||'');
+  e.hingeQty = sp.hingeQty;
+  e.boxType = state.boxSpec.name + (state.boxSpec.matrix?' мат. '+state.boxSpec.matrix:'');
+  e.handle = 'Так';
+  e.wc = 'Ні';
+  e.lockMech = sp.lockType + (sp.lockType==='Замок замовника' && sp.lockCustomText ? ' — '+sp.lockCustomText : '');
+  e.lockColor = sp.lockColor;
+  e.sealColor = sp.sealColor;
+  e.hingeColor = sp.hingeColor;
+  // Розрахунок: стойова — від висоти полотна, поперечна — від ширини полотна, надбавка на
+  // поперечну залежить від кольору профілю (чорний/сірий — трохи різні через товщину плівки).
+  const h = parseFloat(item.h)||0, w = parseFloat(item.w)||0;
+  const isGrey = /сір/i.test(e.profileColor||'');
+  e.chetvVert = h ? (h-12.5) : '';
+  e.chetvHor = w ? (w-(isGrey?24.3:23.9)) : '';
+  return e;
 }
 function hingeNameShort(code){
   const h = state.hingeRef.find(x=>x.code===code);
@@ -1990,151 +1949,85 @@ function computeDefaultFinishSides(row, doorColor){
   const v = oneSideFinishTransform(parts[0]||row.finishLabel||'', doorColor);
   return [v, v];
 }
-function buildSpecFromInvoice(invoice){
-  const entries = [];
-  let doorNum = 0;
-  const noteGroups = {}; // текст опції (без ціни) → список номерів дверей, що її використовують
-  const addOptionNote = (text)=>{
-    if(!noteGroups[text]) noteGroups[text] = [];
-    noteGroups[text].push(doorNum);
-  };
-  invoice.items.forEach(item=>{
-    if(item.type!=='hidden') return; // trim doors are handled by buildTrimSpecFromInvoice, in their own table
-    const qty = item.qty||1;
-    for(let i=0;i<qty;i++){
-      const e = blankDoorEntry();
-      if(item.spec){
-        const sp = item.spec;
-        e.name = sp.profileName + (sp.frameMatrix?' мат. '+sp.frameMatrix:'');
-        e.panelSize = item.h+'×'+item.w; // В х Ш order
-        e.blockSize = (item.h+BLOCK_EXTRA_H)+'×'+(item.w+BLOCK_EXTRA_W); // короб завжди більший за полотно на фіксовану величину
-        e.finish = (sp.faceFinish && sp.backFinish) ? (sp.faceFinish===sp.backFinish ? sp.faceFinish : sp.faceFinish+' / '+sp.backFinish) : (sp.finishLabel||'');
-        e.profileColor = sp.profileColor;
-        e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Праве':'Ліве')) : (sp.openingSide==='right'?'Праве':'Ліве');
-        e.hinge = hingeNameShort(sp.hingeCode||'');
-        e.hingeQty = sp.hingeQty;
-        e.boxType = state.boxSpec.name + (state.boxSpec.matrix?' мат. '+state.boxSpec.matrix:'');
-        e.handle = 'Так';
-        e.wc = 'Ні';
-        e.lockMech = sp.lockType + (sp.lockType==='Замок замовника' && sp.lockCustomText ? ' — '+sp.lockCustomText : '');
-        e.lockColor = sp.lockColor;
-        e.sealColor = sp.sealColor;
-        e.hingeColor = sp.hingeColor;
-      } else {
-        e.name = item.title;
-        e.panelSize = item.h+'×'+item.w;
-        e.finish = (item.details&&item.details[0]) || '';
-      }
-      entries.push(e);
-      doorNum++;
-      if(item.spec && item.spec.widthSurchargeAmount>0){
-        addOptionNote('надбавка за ширину понад '+widthSurchargeDisplayThreshold(item.spec.widthSurchargeBase, item.spec.widthSurchargeSteps)+'мм');
-      }
-      if(item.spec && item.spec.selectedExtras){
-        item.spec.selectedExtras.forEach(ex=>{
-          addOptionNote(ex.name+(ex.qty?' × '+ex.qty:''));
-        });
-      }
-    }
-  });
-  Object.keys(noteGroups).forEach(text=>{
-    entries.push({id:uid(), type:'note', text:'Позиція: '+noteGroups[text].join(',')+' - Опція: '+text});
-  });
-  entries.push({id:uid(), type:'note', text:'Шильда WD'});
-  return entries;
+function buildHiddenDoorEntry(item){
+  const e = blankDoorEntry();
+  if(item.spec){
+    const sp = item.spec;
+    e.name = sp.profileName + (sp.frameMatrix?' мат. '+sp.frameMatrix:'');
+    e.panelSize = item.h+'×'+item.w; // В х Ш order
+    e.blockSize = (item.h+BLOCK_EXTRA_H)+'×'+(item.w+BLOCK_EXTRA_W); // короб завжди більший за полотно на фіксовану величину
+    e.finish = (sp.faceFinish && sp.backFinish) ? (sp.faceFinish===sp.backFinish ? sp.faceFinish : sp.faceFinish+' / '+sp.backFinish) : (sp.finishLabel||'');
+    e.profileColor = sp.profileColor;
+    e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Праве':'Ліве')) : (sp.openingSide==='right'?'Праве':'Ліве');
+    e.hinge = hingeNameShort(sp.hingeCode||'');
+    e.hingeQty = sp.hingeQty;
+    e.boxType = state.boxSpec.name + (state.boxSpec.matrix?' мат. '+state.boxSpec.matrix:'');
+    e.handle = 'Так';
+    e.wc = 'Ні';
+    e.lockMech = sp.lockType + (sp.lockType==='Замок замовника' && sp.lockCustomText ? ' — '+sp.lockCustomText : '');
+    e.lockColor = sp.lockColor;
+    e.sealColor = sp.sealColor;
+    e.hingeColor = sp.hingeColor;
+  } else {
+    e.name = item.title;
+    e.panelSize = item.h+'×'+item.w;
+    e.finish = (item.details&&item.details[0]) || '';
+  }
+  return e;
 }
 function blankCuttingDoorEntry(){
   return {id:uid(), type:'door', name:'', lfVert:'', lfHor:'', lbVert:'', lbHor:'', dpDepth:'', dpVert:'', dpHor:'', korobVert:'', korobHor:'', lyshtvaQty:'2', finish:'', opening:''};
 }
-function buildCuttingSpecFromInvoice(invoice){
-  const entries = [];
-  invoice.items.forEach(item=>{
-    if(item.type!=='trim') return; // специфікація для розкрійника стосується лише дверей з наличником
-    const qty = item.qty||1;
-    for(let i=0;i<qty;i++){
-      const e = blankCuttingDoorEntry();
-      const sp = item.spec||{};
-      e.name = (sp.trimModelLabel || item.title) + (sp.modelName ? ' '+sp.modelName.replace(/^WOOD\s*/i,'')+(sp.frameMatrix?' мат. '+sp.frameMatrix:'') : '');
-      e.lyshtvaQty = sp.lyshtvaSets || '2';
-      e.finish = sp.doorColorRal || '';
-      e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Права':'Ліва')) : (sp.openingSide==='right'?'Права':'Ліва');
-      // Розрахунок розкрою: усі розміри — від реального розміру полотна (В×Ш), плюс фіксована
-      // надбавка під кожен конкретний виріб. Формула відрізняється для звичайного відкривання
-      // і для інсайду. Глибина добірної планки — не формула, а те саме значення, що й у
-      // звичайній специфікації (ширина добірної планки).
-      const h = parseFloat(item.h)||0, w = parseFloat(item.w)||0;
-      const isInside = sp.opening==='inside';
-      e.lfVert = h ? (h+(isInside?81:93)) : '';
-      e.lfHor = w ? (w+(isInside?-18:6)) : '';
-      e.lbVert = h ? (h+(isInside?100:96)) : '';
-      e.lbHor = w ? (w+(isInside?18:12)) : '';
-      e.dpVert = h ? (h+(isInside?20:16)) : '';
-      e.dpHor = w ? (w+(isInside?50:44)) : '';
-      e.dpDepth = sp.trimPlankWidth || '';
-      e.korobVert = h ? (h+13) : '';
-      e.korobHor = w ? (w+6) : '';
-      entries.push(e);
-    }
-  });
-  entries.push({id:uid(), type:'note', text:'Шильда WD'});
-  return entries;
+function buildCuttingDoorEntry(item){
+  const e = blankCuttingDoorEntry();
+  const sp = item.spec||{};
+  e.name = (sp.trimModelLabel || item.title) + (sp.modelName ? ' '+sp.modelName.replace(/^WOOD\s*/i,'')+(sp.frameMatrix?' мат. '+sp.frameMatrix:'') : '');
+  e.lyshtvaQty = sp.lyshtvaSets || '2';
+  e.finish = sp.doorColorRal || '';
+  e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Права':'Ліва')) : (sp.openingSide==='right'?'Права':'Ліва');
+  // Розрахунок розкрою: усі розміри — від реального розміру полотна (В×Ш), плюс фіксована
+  // надбавка під кожен конкретний виріб. Формула відрізняється для звичайного відкривання
+  // і для інсайду. Глибина добірної планки — не формула, а те саме значення, що й у
+  // звичайній специфікації (ширина добірної планки).
+  const h = parseFloat(item.h)||0, w = parseFloat(item.w)||0;
+  const isInside = sp.opening==='inside';
+  e.lfVert = h ? (h+(isInside?81:93)) : '';
+  e.lfHor = w ? (w+(isInside?-18:6)) : '';
+  e.lbVert = h ? (h+(isInside?100:96)) : '';
+  e.lbHor = w ? (w+(isInside?18:12)) : '';
+  e.dpVert = h ? (h+(isInside?20:16)) : '';
+  e.dpHor = w ? (w+(isInside?50:44)) : '';
+  e.dpDepth = sp.trimPlankWidth || '';
+  e.korobVert = h ? (h+13) : '';
+  e.korobHor = w ? (w+6) : '';
+  return e;
 }
 function blankTrimDoorEntry(){
   return {id:uid(), type:'door', name:'', blockSize:'', panelSize:'', dobirnaPlanka:'', lyshtva:'2', finish:'', decor:'', opening:'', hinge:'', hingeQty:'', handle:'Так', wc:'Ні', lockMech:'Магнітний замок', lockColor:'', sealColor:'', hingeColor:'', profileColor:'', woodSchemeKey:'', woodSchemeDims:null};
 }
-function buildTrimSpecFromInvoice(invoice){
-  const entries = [];
-  let doorNum = 0;
-  const noteGroups = {}; // текст опції (без ціни) → список номерів дверей, що її використовують
-  const addOptionNote = (text)=>{
-    if(!noteGroups[text]) noteGroups[text] = [];
-    noteGroups[text].push(doorNum);
-  };
-  invoice.items.forEach(item=>{
-    if(item.type!=='trim') return; // this document type covers trim (з наличником) doors only
-    const qty = item.qty||1;
-    for(let i=0;i<qty;i++){
-      const e = blankTrimDoorEntry();
-      const sp = item.spec||{};
-      e.name = (sp.trimModelLabel || item.title) + (sp.modelName ? '\n'+sp.modelName.replace(/^WOOD\s*/i,'')+(sp.frameMatrix?' мат. '+sp.frameMatrix:'') : '');
-      e.panelSize = item.h+'×'+item.w; // В х Ш order
-      e.blockSize = (item.h+TRIM_BLOCK_EXTRA_H)+'×'+(item.w+TRIM_BLOCK_EXTRA_W);
-      e.dobirnaPlanka = sp.trimPlankWidth || '';
-      e.lyshtva = sp.lyshtvaSets || '2';
-      e.finish = sp.doorColorRal || '';
-      e.decor = sp.alumInsert ? ('Молдинг '+sp.alumInsert) : sp.glassInsertA ? ('Скло '+sp.glassInsertA) : sp.glassColor ? ('Скло '+sp.glassColor) : 'Фрезерування';
-      e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Права':'Ліва')) : (sp.openingSide==='right'?'Права':'Ліва');
-      e.hinge = sp.hingeName || '';
-      e.hingeQty = sp.hingeQty || '';
-      e.handle = 'Так';
-      e.wc = 'Ні';
-      e.lockMech = 'Магнітний замок';
-      e.lockColor = sp.lockColor || '';
-      e.sealColor = sp.sealColor || '';
-      e.woodSchemeKey = sp.woodSchemeKey || '';
-      e.woodSchemeDims = sp.woodSchemeDims || null;
-      e.hingeColor = sp.hingeColor || '';
-      e.profileColor = sp.profileColor || '';
-      entries.push(e);
-      doorNum++;
-      if(sp.dobirnaPlankaAmount>0){
-        addOptionNote('добірна планка до '+sp.dobirnaPlankaThreshold+'мм');
-      }
-      if(sp.widthSurchargeAmount>0){
-        addOptionNote('надбавка за ширину понад '+widthSurchargeDisplayThreshold(sp.widthSurchargeBase, sp.widthSurchargeSteps)+'мм');
-      }
-      if(sp.selectedExtras){
-        sp.selectedExtras.forEach(ex=>{
-          addOptionNote(ex.name+(ex.qty?' × '+ex.qty:''));
-        });
-      }
-    }
-  });
-  Object.keys(noteGroups).forEach(text=>{
-    entries.push({id:uid(), type:'note', text:'Позиція: '+noteGroups[text].join(',')+' - Опція: '+text});
-  });
-  entries.push({id:uid(), type:'note', text:'Шильда WD'});
-  return entries;
+function buildTrimDoorEntry(item){
+  const e = blankTrimDoorEntry();
+  const sp = item.spec||{};
+  e.name = (sp.trimModelLabel || item.title) + (sp.modelName ? '\n'+sp.modelName.replace(/^WOOD\s*/i,'')+(sp.frameMatrix?' мат. '+sp.frameMatrix:'') : '');
+  e.panelSize = item.h+'×'+item.w; // В х Ш order
+  e.blockSize = (item.h+TRIM_BLOCK_EXTRA_H)+'×'+(item.w+TRIM_BLOCK_EXTRA_W);
+  e.dobirnaPlanka = sp.trimPlankWidth || '';
+  e.lyshtva = sp.lyshtvaSets || '2';
+  e.finish = sp.doorColorRal || '';
+  e.decor = sp.alumInsert ? ('Молдинг '+sp.alumInsert) : sp.glassInsertA ? ('Скло '+sp.glassInsertA) : sp.glassColor ? ('Скло '+sp.glassColor) : 'Фрезерування';
+  e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Права':'Ліва')) : (sp.openingSide==='right'?'Права':'Ліва');
+  e.hinge = sp.hingeName || '';
+  e.hingeQty = sp.hingeQty || '';
+  e.handle = 'Так';
+  e.wc = 'Ні';
+  e.lockMech = sp.lockType ? (sp.lockType + (sp.lockType==='Замок замовника' && sp.lockCustomText ? ' — '+sp.lockCustomText : '')) : 'Магнітний замок';
+  e.lockColor = sp.lockColor || '';
+  e.sealColor = sp.sealColor || '';
+  e.woodSchemeKey = sp.woodSchemeKey || '';
+  e.woodSchemeDims = sp.woodSchemeDims || null;
+  e.hingeColor = sp.hingeColor || '';
+  e.profileColor = sp.profileColor || '';
+  return e;
 }
 function assignSpecPages(entries){
   // Примітки завжди друкуються внизу, після всіх дверей — не там, де їх додали.
@@ -2150,38 +2043,189 @@ function assignSpecPages(entries){
   });
 }
 
+/* ============================================================
+   МОДЕЛЬ СПЕЦИФІКАЦІЇ
+   Спецификація містить до чотирьох таблиць:
+     • основна таблиця скритого монтажу  (L.h)   — sp.entries  (kind 'hidden' / 'mixed')
+     • основна таблиця з наличником      (L.t)   — sp.entries (kind 'trim') або sp.trimEntries (kind 'mixed')
+     • розкрій (для наличників)          (L.cut) — sp.cuttingEntries
+     • різання алюмінієвого профілю      (L.alu) — sp.aluCuttingEntries
+   Кожна двері має ідентифікатор did: він однаковий у її рядку основної таблиці та в рядку розкрою/алюмінію.
+   Видалення і переміщення працюють по did, а не по номеру в таблиці — тому в усіх таблицях
+   змінюється саме та сама двері. Рядок основної таблиці зберігає "сирі" дані з калькулятора (src).
+============================================================ */
+function specGetLists(sp){
+  const k = sp.kind || 'hidden';
+  const main = (sp.entries && sp.entries.length) ? sp.entries : null;
+  return {
+    h: k==='trim' ? null : main,
+    t: k==='trim' ? main : (k==='mixed' ? (sp.trimEntries||null) : null),
+    cut: sp.cuttingEntries || null,
+    alu: sp.aluCuttingEntries || null
+  };
+}
+function specSetLists(sp, L){
+  const hasD = a=> !!a && a.some(e=>e.type==='door');
+  const hD = hasD(L.h), tD = hasD(L.t);
+  if(hD && tD){ sp.kind='mixed'; sp.entries=L.h; sp.trimEntries=L.t; }
+  else if(tD){ sp.kind='trim'; sp.entries=L.t; delete sp.trimEntries; }
+  else { sp.kind='hidden'; sp.entries=L.h||[]; delete sp.trimEntries; }
+  if(hasD(L.cut)) sp.cuttingEntries=L.cut; else delete sp.cuttingEntries;
+  if(hasD(L.alu)) sp.aluCuttingEntries=L.alu; else delete sp.aluCuttingEntries;
+}
+function specNewList(){ return [{id:uid(), type:'note', text:'Шильда WD'}]; }
+function specOptionTexts(src, withDobirna){
+  const sp = (src && src.spec) || {};
+  const out = [];
+  if(withDobirna && sp.dobirnaPlankaAmount>0) out.push('добірна планка до '+sp.dobirnaPlankaThreshold+'мм');
+  if(sp.widthSurchargeAmount>0) out.push('надбавка за ширину понад '+widthSurchargeDisplayThreshold(sp.widthSurchargeBase, sp.widthSurchargeSteps)+'мм');
+  (sp.selectedExtras||[]).forEach(ex=> out.push(ex.name+(ex.qty?' × '+ex.qty:'')));
+  return out;
+}
+// Автоматичні примітки "Позиція: 1,3 - Опція: ..." перераховуються після кожної зміни складу/порядку дверей.
+// Примітки, які додав або відредагував користувач (без ознаки auto), не чіпаємо.
+function specRegenNotes(sp){
+  const L = specGetLists(sp);
+  const srcByDid = {};
+  [L.h, L.t].forEach(a=> (a||[]).forEach(e=>{ if(e.did && e.src) srcByDid[e.did] = e.src; }));
+  const regen = (arr, withDobirna)=>{
+    if(!arr) return arr;
+    const doors = arr.filter(e=>e.type!=='note');
+    const groups = {}; let n = 0;
+    doors.forEach(e=>{
+      n++;
+      const src = srcByDid[e.did]; if(!src) return;
+      specOptionTexts(src, withDobirna).forEach(t=>{ (groups[t]=groups[t]||[]).push(n); });
+    });
+    const opt = Object.keys(groups).map(t=>({id:uid(), type:'note', auto:'opt', text:'Позиція: '+groups[t].join(',')+' - Опція: '+t}));
+    const others = arr.filter(e=>e.type==='note' && e.auto!=='opt');
+    return [...doors, ...opt, ...others];
+  };
+  L.h = regen(L.h, false); L.t = regen(L.t, true); L.alu = regen(L.alu, false);
+  if(L.cut) L.cut = [...L.cut.filter(e=>e.type!=='note'), ...L.cut.filter(e=>e.type==='note')];
+  specSetLists(sp, L);
+}
+function specAddItem(sp, item){
+  const L = specGetLists(sp);
+  const qty = Math.max(1, parseInt(item.qty)||1);
+  const src = {type:item.type, title:item.title, w:item.w, h:item.h, spec:item.spec||{}};
+  for(let i=0;i<qty;i++){
+    const did = uid();
+    const copy = JSON.parse(JSON.stringify(src));
+    if(item.type==='hidden'){
+      L.h = L.h || specNewList(); L.alu = L.alu || specNewList();
+      L.h.push({...buildHiddenDoorEntry(item), did, src:copy, priceBlock:item.priceBlock, priceOpts:item.priceOpts});
+      L.alu.push({...buildAluDoorEntry(item), did});
+    } else {
+      L.t = L.t || specNewList(); L.cut = L.cut || specNewList();
+      L.t.push({...buildTrimDoorEntry(item), did, src:copy, priceBlock:item.priceBlock, priceOpts:item.priceOpts});
+      L.cut.push({...buildCuttingDoorEntry(item), did});
+    }
+  }
+  specSetLists(sp, L);
+  specRegenNotes(sp);
+}
+function specFindEntry(sp, id){
+  const L = specGetLists(sp);
+  for(const key of ['h','t','cut','alu']){
+    const a = L[key]; if(!a) continue;
+    const e = a.find(x=>x.id===id);
+    if(e) return {entry:e, key, list:a};
+  }
+  return null;
+}
+// Допоміжні таблиці (розкрій, алюміній) завжди йдуть у тому ж порядку, що й відповідна основна таблиця.
+function specSyncOrder(L){
+  const sync = (sec, main)=>{
+    if(!sec || !main) return sec;
+    const ord = {}; let i = 0;
+    main.forEach(e=>{ if(e.did){ ord[e.did] = i++; } });
+    const doors = sec.filter(e=>e.type!=='note').sort((a,b)=> (ord[a.did]??1e9)-(ord[b.did]??1e9));
+    return [...doors, ...sec.filter(e=>e.type==='note')];
+  };
+  L.cut = sync(L.cut, L.t);
+  L.alu = sync(L.alu, L.h);
+}
+function specMoveEntry(sp, id, dir){
+  const found = specFindEntry(sp, id); if(!found) return false;
+  const L = specGetLists(sp);
+  const {entry, key, list} = found;
+  if(entry.type==='note'){
+    const pos = list.map((e,i)=>e.type==='note'?i:-1).filter(i=>i>=0);
+    const k = pos.indexOf(list.indexOf(entry)); const t = pos[k+dir]; if(t==null) return false;
+    const idx = list.indexOf(entry); [list[idx], list[t]] = [list[t], list[idx]];
+    return true;
+  }
+  if(!entry.did){
+    const pos = list.map((e,i)=>e.type==='door'?i:-1).filter(i=>i>=0);
+    const idx = list.indexOf(entry); const k = pos.indexOf(idx); const t = pos[k+dir]; if(t==null) return false;
+    [list[idx], list[t]] = [list[t], list[idx]];
+    return true;
+  }
+  // двері з did: порядок задається основною таблицею; рух з будь-якої таблиці = рух у всіх
+  const main = (key==='h'||key==='cut'&&false) ? L.h : null; // (заповнюється нижче)
+  let mainArr = null;
+  if(L.h && L.h.some(e=>e.did===entry.did)) mainArr = L.h;
+  else if(L.t && L.t.some(e=>e.did===entry.did)) mainArr = L.t;
+  if(!mainArr) return false;
+  let neighborDid;
+  if(key==='h' || key==='t'){
+    const pos = mainArr.map((e,i)=>e.type==='door'?i:-1).filter(i=>i>=0);
+    const idx = mainArr.indexOf(entry); const k = pos.indexOf(idx); const t = pos[k+dir]; if(t==null) return false;
+    [mainArr[idx], mainArr[t]] = [mainArr[t], mainArr[idx]];
+  } else {
+    // рядок з допоміжної таблиці: сусід — попередній/наступний рядок цієї ж таблиці
+    const pos = list.map((e,i)=>e.type==='door'?i:-1).filter(i=>i>=0);
+    const idx = list.indexOf(entry); const k = pos.indexOf(idx); const t = pos[k+dir]; if(t==null) return false;
+    neighborDid = list[t].did;
+    const i1 = mainArr.findIndex(e=>e.did===entry.did), i2 = mainArr.findIndex(e=>e.did===neighborDid);
+    if(i1<0 || i2<0) return false;
+    [mainArr[i1], mainArr[i2]] = [mainArr[i2], mainArr[i1]];
+  }
+  specSyncOrder(L);
+  specSetLists(sp, L);
+  specRegenNotes(sp);
+  return true;
+}
+function specDeleteEntry(sp, id){
+  const found = specFindEntry(sp, id); if(!found) return;
+  const {entry} = found;
+  const L = specGetLists(sp);
+  if(entry.type==='door' && entry.did){
+    ['h','t','cut','alu'].forEach(k=>{ if(L[k]) L[k] = L[k].filter(e=>e.did!==entry.did); });
+    specSetLists(sp, L);
+    specRegenNotes(sp);
+    return;
+  }
+  ['h','t','cut','alu'].forEach(k=>{ if(L[k]) L[k] = L[k].filter(e=>e.id!==id); });
+  specSetLists(sp, L);
+  specRegenNotes(sp);
+}
+
 function renderSpecsList(){
   const list = [...state.specifications].sort((a,b)=>b.createdAt-a.createdAt);
-  if(state.specPicker){
-    const invs = [...state.invoices].sort((a,b)=>b.createdAt-a.createdAt);
-    return `
-    <div class="card">
-      <div class="card-title">Виберіть рахунок для специфікації</div>
-      ${invs.length===0 ? `<div class="empty"><p>Поки немає жодного рахунку.</p></div>` : invs.map(inv=>`
-        <div class="invoice-list-item" data-pick-invoice="${inv.id}">
-          <div><strong>№ ${esc(inv.number)}</strong> — ${esc(inv.client||'без клиента')}
-            <div class="meta">${esc(inv.object||'')} · ${esc(inv.date)} · ${inv.items.length} дв.</div>
-          </div>
-          <span class="sum">${money(inv.total)} ${CUR}</span>
-        </div>`).join('')}
-      <button class="btn btn-ghost" id="btnCancelPicker" style="margin-top:8px;">Скасувати</button>
-    </div>`;
-  }
   return `
   <div class="card">
     <div class="card-title">Специфікації (${list.length})</div>
-    <div class="toolbar"><button class="btn btn-primary" id="btnNewSpec">+ Сформувати специфікацію</button></div>
-    ${list.length===0?`<div class="empty"><p>Специфікацій поки немає.</p></div>`:
+    <div class="toolbar"><button class="btn btn-primary" id="btnNewSpec">+ Нова специфікація</button></div>
+    ${list.length===0?`<div class="empty"><p>Специфікацій поки немає.</p><p>Натисніть «+ Нова специфікація», введіть номер і додайте двері з калькулятора.</p></div>`:
     list.map(sp=>`
       <div class="invoice-list-item" data-view-spec="${sp.id}">
-        <div><strong>№ ${esc(sp.number)}</strong>
-          <div class="meta">${esc(sp.date)} · ${sp.entries.filter(e=>e.type==='door').length + (sp.trimEntries||[]).filter(e=>e.type==='door').length} дв.</div>
+        <div><strong>№ ${esc(sp.number)||'без номера'}</strong>${sp.id===state.activeSpecId ? ' <span style="font-size:11px; color:var(--copper-dark); font-weight:600;">· активна</span>' : ''}
+          <div class="meta">${esc(sp.date)} · ${specCountDoors(sp)} дв.</div>
         </div>
         <button class="icon-btn" data-del-spec="${sp.id}">✕</button>
       </div>`).join('')}
   </div>`;
 }
 
+function noteBoxHtml(e, moveBtns){
+  const sz = (e.boxW?`width:${e.boxW}px;`:'') + (e.boxH?`height:${e.boxH}px;`:'');
+  return `<div class="spec-note" data-spec-row="${e.id}" data-note-box="${e.id}" style="${sz}">
+    <textarea data-specfield="text" data-entry-id="${e.id}" data-note-ta="1" rows="1">${esc(e.text||'')}</textarea>
+    <div class="note-btns no-print">${moveBtns.replace('<div class="no-print"','<div')}</div>
+  </div>`;
+}
 function renderSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
   const P = 'font-weight:700; font-size:12px;'; // pulled-from-calculator fields: bold + 2pt larger than the 10px baseline
   const ta = (field, id, val, extraStyle)=>`<textarea data-specfield="${field}" data-entry-id="${id}" rows="1" style="${extraStyle||''}">${esc(val)}</textarea>`;
@@ -2207,8 +2251,8 @@ function renderSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
           <th rowspan="2">Завіси</th>
           <th rowspan="2">К-сть<br>завіс</th>
           <th rowspan="2">Тип короби</th>
-          <th rowspan="2">Врізання<br>ручки</th>
-          <th rowspan="2">WC/PZ</th>
+          <th rowspan="2" class="th-hot">Врізання<br>ручки</th>
+          <th rowspan="2" class="th-hot">WC/PZ</th>
           <th rowspan="2">Механізм замку</th>
           <th rowspan="2">Колір<br>механізму</th>
           <th rowspan="2">Колір<br>ущільнювача</th>
@@ -2264,11 +2308,7 @@ function renderSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
             <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; border:none; margin:0;">↓</button>
             <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; border:none; margin:0;">✕</button>
           </div>`;
-        return `<div data-spec-row="${e.id}" style="border:1px solid #000; padding:6px 8px; margin-bottom:6px; display:flex; align-items:center; gap:8px;">
-          <span class="mono">${e._num||''}</span>
-          <div style="flex:1;">${ta('text',e.id,e.text||'','font-weight:600; font-size:12px; width:100%;')}</div>
-          ${moveBtns}
-        </div>`;
+        return noteBoxHtml(e, moveBtns);
       }).join('');
       return `<div style="display:flex; align-items:flex-start; gap:16px; margin-top:10px;">
         <div style="flex:0 0 46%; max-width:46%;">${noteBoxes}</div>
@@ -2307,8 +2347,8 @@ function renderAluCuttingSpecPageTable(sp, pageNum, pageEntries){
           <th rowspan="2">Завіси</th>
           <th rowspan="2">К-сть<br>завіс</th>
           <th rowspan="2">Тип короби</th>
-          <th rowspan="2">Врізання<br>ручки</th>
-          <th rowspan="2">WC/PZ</th>
+          <th rowspan="2" class="th-hot">Врізання<br>ручки</th>
+          <th rowspan="2" class="th-hot">WC/PZ</th>
           <th rowspan="2">Механізм замку</th>
           <th rowspan="2">№<br>п/п</th>
         </tr>
@@ -2358,11 +2398,7 @@ function renderAluCuttingSpecPageTable(sp, pageNum, pageEntries){
             <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; border:none; margin:0;">↓</button>
             <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; border:none; margin:0;">✕</button>
           </div>`;
-        return `<div data-spec-row="${e.id}" style="border:1px solid #000; padding:6px 8px; margin-top:10px; display:flex; align-items:center; gap:8px; max-width:50%;">
-          <span class="mono">${e._num||''}</span>
-          <div style="flex:1;">${ta('text',e.id,e.text||'','font-weight:600; font-size:12px; width:100%;')}</div>
-          ${moveBtns}
-        </div>`;
+        return noteBoxHtml(e, moveBtns);
       }).join('');
       return noteBoxes;
     })()}
@@ -2401,8 +2437,8 @@ function renderTrimSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
           <th rowspan="2">Відкривання</th>
           <th rowspan="2">Завіси</th>
           <th rowspan="2">К-сть<br>завіс</th>
-          <th rowspan="2">Врізання<br>ручки</th>
-          <th rowspan="2">WC/PZ</th>
+          <th rowspan="2" class="th-hot">Врізання<br>ручки</th>
+          <th rowspan="2" class="th-hot">WC/PZ</th>
           <th rowspan="2">Механізм замку</th>
           <th rowspan="2">Колір<br>механізму</th>
           <th rowspan="2">Колір<br>ущільнювача</th>
@@ -2462,11 +2498,7 @@ function renderTrimSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
             <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; border:none; margin:0;">↓</button>
             <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; border:none; margin:0;">✕</button>
           </div>`;
-        return `<div data-spec-row="${e.id}" style="border:1px solid #000; padding:6px 8px; margin-bottom:6px; display:flex; align-items:center; gap:8px;">
-          <span class="mono">${e._num||''}</span>
-          <div style="flex:1;">${ta('text',e.id,e.text||'','font-weight:600; font-size:12px; width:100%;')}</div>
-          ${moveBtns}
-        </div>`;
+        return noteBoxHtml(e, moveBtns);
       }).join('');
       // Однакова модель + однакові розміри + однаковий реальний розмір полотна → одна схема на всіх,
       // з переліком номерів рядків, яких вона стосується.
@@ -2563,11 +2595,7 @@ function renderCuttingSpecPageTable(sp, pageNum, pageEntries){
             <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; border:none; margin:0;">↓</button>
             <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; border:none; margin:0;">✕</button>
           </div>`;
-        return `<div data-spec-row="${e.id}" style="border:1px solid #000; padding:6px 8px; margin-top:10px; display:flex; align-items:center; gap:8px; max-width:50%;">
-          <span class="mono">${e._num||''}</span>
-          <div style="flex:1;">${ta('text',e.id,e.text||'','font-weight:600; font-size:12px; width:100%;')}</div>
-          ${moveBtns}
-        </div>`;
+        return noteBoxHtml(e, moveBtns);
       }).join('');
       return noteBoxes;
     })()}
@@ -2587,9 +2615,9 @@ function buildNumberedPages(entries){
    PICKER CHECKLIST — "Специфікація для комплектовщика": один лист на
    весь заказ (специфікацію) цілком, з кількостями фурнітури, зведеними
    по всіх дверях замовлення (і скритий монтаж, і з лиштвою разом).
-   Джерело даних — оригінальний рахунок (invoice), на якому побудована
-   специфікація (sp.invoiceId): саме там зберігаються "сирі" item.spec
-   (hingeQty, обраний каркас/серія, selectedExtras) для кожної позиції.
+   Джерело даних — "сирі" дані дверей (src), які зберігаються прямо в рядках основних
+   таблиць специфікації (hingeQty, обраний каркас/серія, selectedExtras): рядки без src
+   (додані вручну як «Порожні двері») у розрахунок фурнітури не входять.
    Кількість ручок — виняток: береться з уже сформованих рядків
    специфікації (sp.entries/trimEntries), бо там поле "Ручка" редаговане
    вручну по кожній двері (Так/Ні) і повинно відображати останні правки.
@@ -2614,21 +2642,9 @@ function doorHeadShape(hingeText){
   return /атлав|отлав/i.test(hingeText||'') ? 'flat' : 'round';
 }
 function computePickerSummary(sp){
-  const invoice = state.invoices.find(i=>i.id===sp.invoiceId);
-  // Розкладаємо рахунок на окремі "двері" (з урахуванням кількості), окремо скритий монтаж і
-  // наличник — у тому ж порядку, в якому їх розгортають buildSpecFromInvoice/buildTrimSpecFromInvoice,
-  // щоб можна було зіставити з відповідним рядком у вже сформованій специфікації (там, де вручну
-  // могли вписати "Атлав" у полі "Завіси" для конкретної двері).
-  const hiddenSlots = [], trimSlots = [];
-  (invoice ? invoice.items : []).forEach(item=>{
-    const qty = item.qty||1;
-    for(let i=0;i<qty;i++){
-      if(item.type==='hidden') hiddenSlots.push(item);
-      else if(item.type==='trim') trimSlots.push(item);
-    }
-  });
-  const hiddenEntries = (sp.entries||[]).filter(e=>e.type==='door');
-  const trimEntries = (sp.trimEntries||[]).filter(e=>e.type==='door');
+  const L = specGetLists(sp);
+  const hiddenEntries = (L.h||[]).filter(e=>e.type==='door');
+  const trimEntries = (L.t||[]).filter(e=>e.type==='door');
 
   let hingesTotal=0, cornersTotal=0, stopperTotal=0, platesTotal=0, doorsTotal=0, sealManualDoors=0;
   const screwBuckets = {}; // "тип_форма" (напр. "alum25_round") → кількість
@@ -2684,8 +2700,8 @@ function computePickerSummary(sp){
     }
     if((s.selectedExtras||[]).some(e=>/стопор/i.test(e.name||''))) stopperTotal++;
   };
-  hiddenSlots.forEach((item,idx)=> processSlot(item, hiddenEntries[idx]));
-  trimSlots.forEach((item,idx)=> processSlot(item, trimEntries[idx]));
+  hiddenEntries.forEach(e=>{ if(e.src) processSlot(e.src, e); });
+  trimEntries.forEach(e=>{ if(e.src) processSlot(e.src, e); });
 
   const dowelsTotal = cornersTotal*2; // 2 гужони на 1 кутик
   const hingeCapsTotal = hingesTotal*2; // 2 заглушки на 1 завісу
@@ -2706,7 +2722,7 @@ function computePickerSummary(sp){
   // Ручки: 1 комплект на кожну двері за замовчуванням ("Так"); якщо в специфікації вручну
   // проставлено "Ні" — та двері не враховується. Якщо рядків специфікації ще немає — рахуємо всі двері рахунку.
   const handlesTotal = allDoorEntries.length ? allDoorEntries.filter(e=>e.handle!=='Ні').length : doorsTotal;
-  return {invoiceFound:!!invoice, sealRows, hingeRows, hingesTotal, hingeCapsTotal, hinge16Buckets, strikeScrewsTotal, screwRows,
+  return {hasDoors:(hiddenEntries.length+trimEntries.length)>0, sealRows, hingeRows, hingesTotal, hingeCapsTotal, hinge16Buckets, strikeScrewsTotal, screwRows,
           platesTotal, lockRows, cornersTotal, dowelsTotal, stopperTotal, handlesTotal};
 }
 const SCREW_ICON_ROUND = `<img src="data:image/png;base64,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" style="height:50px; vertical-align:middle; display:inline-block;">`;
@@ -2745,13 +2761,137 @@ function renderPickerSheet(sp){
   return `
   <div class="spec-sheet">
     ${renderPickerCard(sp, p)}
-    ${!p.invoiceFound ? `<div class="picker-note">Не вдалося знайти вихідний рахунок цієї специфікації — кількості, крім «Ручки», порахувати не вдалося.</div>` : ''}
+    ${!p.hasDoors ? `<div class="picker-note">Двері ще не додано — кількості з'являться після додавання дверей з калькулятора.</div>` : ''}
   </div>`;
 }
 
+/* ============================================================
+   БЛОК УМОВ ПІД ТАБЛИЦЯМИ ОСНОВНОЇ СПЕЦИФІКАЦІЇ
+   Рядок «Опції» формується автоматично: усі опції, які є в специфікації, по одному разу, з ціною за 1 шт
+   (або з відсотком / €/м², якщо опція так рахується). Решта пунктів — фіксований текст.
+============================================================ */
+const TRIM_INSIDE_ADDON = 18; // Інсайд — тільки для дверей з наличником (в т.ч. на алюмінієвому каркасі), фіксовано
+const SPEC_FIXED_TERMS = [
+  'Використання виробів при відносній вологості 35 - 65 відсотків. Підбір фарби 1000грн за зразок',
+  'Фарбування грунтованих полотен робити одночасно по обидві сторони у навішеному стані однорідною фарбою',
+  'Фабрика залишає за собою можливість змінювати розмір дверного блоку в межах 5 мм без узгодження',
+  'Отвір в місці кріплення ручки на склі діаметром 45мм, ручка повинна бути на пластиковій основі без стяжних гвинтів',
+  'Перед запуском замовлення передоплата 70%, залишок суми – перед відвантаженням.',
+  'Після узгодження специфікації відповідальність за розміри несе замовник.',
+  'Отвір під ручку, WC та PZ в оздобленні, окрім скла, робиться монтажником на об\'єкті.',
+  'Перед узгодженням специфікації перевірте відкривання, відносно схеми, та прочитайте ТУ за посиланням'
+];
+function specExtraPriceText(ex, doorType){
+  let unit = ex.unit, price = ex.price;
+  if(unit==null || price==null){
+    const cat = (doorType==='hidden' ? state.hiddenExtras : state.trimExtras) || [];
+    const c = cat.find(x=>extraKey(x.name)===extraKey(ex.name));
+    if(c){ unit = c.unit; price = c.price; }
+  }
+  if(price==null) return ex.name;
+  if(unit==='percent') return ex.name+' +'+money(price)+'%';
+  if(unit==='sqm') return ex.name+' +'+money(price)+' '+CUR+'/м²';
+  return ex.name+' +'+money(price);
+}
+function specCapFirst(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+function specCollectOptionLine(sp, which){
+  const L = specGetLists(sp);
+  if(which==='h') L.t = null; if(which==='t') L.h = null;
+  const seen = new Set(), out = [];
+  const add = t=>{ t = specCapFirst(t); if(t && !seen.has(t)){ seen.add(t); out.push(t); } };
+  [L.h, L.t].forEach(arr=> (arr||[]).forEach(e=>{
+    if(e.type!=='door' || !e.src) return;
+    const src = e.src, s2 = src.spec||{};
+    if(src.type==='trim' && s2.opening==='inside') add('Інсайд +'+TRIM_INSIDE_ADDON);
+    if(src.type==='trim' && s2.dobirnaPlankaAmount>0) add('добірна планка до '+s2.dobirnaPlankaThreshold+'мм +'+money(s2.dobirnaPlankaAmount));
+    if(s2.widthSurchargeAmount>0){
+      const pct = s2.widthSurchargePercent ? ' +'+money(s2.widthSurchargePercent)+'%' : '';
+      add('надбавка за ширину понад '+widthSurchargeDisplayThreshold(s2.widthSurchargeBase, s2.widthSurchargeSteps)+'мм'+pct);
+    }
+    (s2.selectedExtras||[]).forEach(ex=> add(specExtraPriceText(ex, src.type)));
+  }));
+  return out;
+}
+function specNum(v){ const n = parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.')); return isNaN(n) ? 0 : n; }
+function specFmt(n){ return String(Math.round((n||0)*100)/100).replace('.',','); }
+function specPriceData(sp, which){
+  const L = specGetLists(sp);
+  const groups = [];
+  const mk = (label, arr)=>{
+    const doors = (arr||[]).filter(e=>e.type==='door');
+    if(doors.length) groups.push({label, rows:doors.map((e,i)=>({n:i+1, e, block:specNum(e.priceBlock), opts:specNum(e.priceOpts)}))});
+  };
+  if(which!=='t') mk('Прихований монтаж', L.h);
+  if(which!=='h') mk('WOOD', L.t);
+  const total = groups.reduce((a,g)=> a + g.rows.reduce((b,r)=> b + r.block + r.opts, 0), 0);
+  const rate = specNum(sp.rate!=null ? sp.rate : state.lastRate);
+  return {groups, total, mixed: groups.length>1, rate, sum: total*rate};
+}
+// Таблиця цін: № · Оздоблення (прочерк) · Ціна за блок (базова ціна) · Ціна опцій (усі надбавки) · Разом.
+// Ціни фіксуються в специфікації на момент додавання дверей; їх можна поправити вручну (особливо для ручних дверей).
+function renderSpecPriceBlock(sp, which){
+  const d = specPriceData(sp, which);
+  if(!d.groups.length) return '';
+  const rows = d.groups.map(g=>
+    (d.mixed ? `<tr><td colspan="5" class="pr-sub">${esc(g.label)}</td></tr>` : '') +
+    g.rows.map(r=>`<tr>
+      <td class="pr-y">${r.n}</td><td>-</td>
+      <td><input value="${esc(r.e.priceBlock==null?'':String(r.e.priceBlock).replace('.',','))}" data-specfield="priceBlock" data-entry-id="${r.e.id}" inputmode="decimal"></td>
+      <td><input value="${esc(r.e.priceOpts==null?'':String(r.e.priceOpts).replace('.',','))}" data-specfield="priceOpts" data-entry-id="${r.e.id}" inputmode="decimal"></td>
+      <td>${specFmt(r.block+r.opts)}</td></tr>`).join('')
+  ).join('');
+  return `<div class="spec-prices">
+    <table class="pr-table">
+      <tr><th></th><th>Оздоблення</th><th>Ціна за блок</th><th>Ціна опцій</th><th>Разом</th></tr>
+      ${rows}
+      <tr><td colspan="4" class="pr-y pr-lbl">Разом</td><td>${specFmt(d.total)}</td></tr>
+      <tr><td colspan="4" class="pr-y pr-lbl">Коефіцієнт</td><td><input value="${esc(sp.rate!=null?sp.rate:state.lastRate)}" data-ratefield="1" inputmode="decimal"></td></tr>
+    </table>
+    <div class="pr-sum"><span>Сума</span> <b>${specFmt(d.sum)}</b></div>
+  </div>`;
+}
+// Ті самі два блоки для Excel (звичайні таблиці з colspan)
+function specExcelBlocks(sp, which, totalCols){
+  const F = 'font-family:Arial,sans-serif;', FS = 'font-size:14pt;', B = 'font-weight:bold;', C = 'text-align:center;';
+  const opts = specCollectOptionLine(sp, which);
+  const terms = ['Опції:'+(opts.length ? ' '+opts.join('. ') : ''), ...SPEC_FIXED_TERMS];
+  const termsHtml = `<table border="1" style="${F} border-collapse:collapse; margin-top:14px;">
+    <tr><td colspan="${totalCols}" style="background:#FFFF00; font-size:4pt; height:10px;">&nbsp;</td></tr>
+    ${terms.map((t,i)=>`<tr><td style="${F} ${FS} ${B} ${C}">${i+1}</td><td colspan="${totalCols-1}" style="${F} ${FS} ${B} ${C} color:#E00000; mso-wrap-text:wrap; white-space:normal;">${esc(t)}</td></tr>`).join('')}
+  </table>`;
+  const d = specPriceData(sp, which);
+  if(!d.groups.length) return termsHtml;
+  const Y = 'background:#FFFF00;';
+  const rows = d.groups.map(g=>
+    (d.mixed ? `<tr><td colspan="8" style="${F} ${FS} ${B} ${C}">${esc(g.label)}</td></tr>` : '') +
+    g.rows.map(r=>`<tr style="${F} ${FS} ${C}"><td style="${Y} ${B}">${r.n}</td><td>-</td><td colspan="2">${specFmt(r.block)}</td><td colspan="2">${specFmt(r.opts)}</td><td colspan="2">${specFmt(r.block+r.opts)}</td></tr>`).join('')
+  ).join('');
+  const priceHtml = `<table border="1" style="${F} border-collapse:collapse; margin-top:14px;">
+    <tr style="${F} ${FS} ${B} ${C} ${Y}"><td></td><td>Оздоблення</td><td colspan="2">Ціна за блок</td><td colspan="2">Ціна опцій</td><td colspan="2">Разом</td></tr>
+    ${rows}
+    <tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="${Y}">Разом</td><td colspan="2">${specFmt(d.total)}</td></tr>
+    <tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="${Y}">Коефіцієнт</td><td colspan="2">${esc(sp.rate!=null?sp.rate:state.lastRate)}</td></tr>
+    <tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="${Y}">Сума</td><td colspan="2">${specFmt(d.sum)}</td></tr>
+  </table>`;
+  return termsHtml + priceHtml;
+}
+function renderSpecTermsBlock(sp, which){
+  const opts = specCollectOptionLine(sp, which);
+  const rows = [];
+  rows.push('Опції:'+(opts.length ? ' '+opts.join('. ') : ''));
+  SPEC_FIXED_TERMS.forEach(t=> rows.push(t));
+  const cellB = 'border:1px solid #000; padding:1px 4px; font-size:10px; font-weight:700; line-height:1.2;';
+  return `<div class="spec-terms" style="margin-top:8px;">
+    <div style="background:#FFFF00; height:9px; border:1px solid #000; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></div>
+    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+      ${rows.map((t,i)=>`<tr><td style="${cellB} width:3%; text-align:center; color:#000;">${i+1}</td><td style="${cellB} text-align:center; color:#E00000;">${esc(t)}</td></tr>`).join('')}
+    </table>
+  </div>${renderSpecPriceBlock(sp, which)}`;
+}
 function renderSpecView(id){
   const sp = state.specifications.find(x=>x.id===id);
   if(!sp) return renderSpecsList();
+  if(sp.rate==null){ sp.rate = state.lastRate; persistSpec(sp); }
 
   const isMixed = sp.kind==='mixed';
   const hiddenPages = isMixed ? buildNumberedPages(sp.entries) : [];
@@ -2767,7 +2907,7 @@ function renderSpecView(id){
 
   const sheetsHtml = isMixed
     ? Array.from({length:sheetCount}, (_,idx)=>`
-    <div class="spec-sheet">
+    <div class="spec-sheet${idx===sheetCount-1?' has-terms':''}">
       <div class="spec-head">
         <table class="spec-headinfo"><tr>
           <td><b>Замовлення</b><br><span class="mono" style="font-size:16px;">${esc(sp.number)}</span></td>
@@ -2778,14 +2918,14 @@ function renderSpecView(id){
         <div style="text-align:center; font-size:11px; margin-top:2px;">Термін ${esc(sp.productionDays)} днів</div>
       </div>
       ${hiddenPages[idx] ? renderSpecPageTable(sp, idx+1, hiddenPages[idx], true) : ''}
-      ${trimPages[idx] ? `<div style="text-align:center; font-weight:700; font-size:13px; background:#eee; padding:3px 0;">WOOD</div>${renderTrimSpecPageTable(sp, idx+1, trimPages[idx], true)}` : ''}
+      ${trimPages[idx] ? `<div style="text-align:center; font-weight:700; font-size:13px; background:#eee; padding:3px 0;">WOOD</div>${renderTrimSpecPageTable(sp, idx+1, trimPages[idx], false)}` : `
       <div class="spec-diagram" style="display:flex; gap:16px; align-items:flex-start;">
         <img src="data:image/png;base64,${OPENING_DIAGRAM_B64}" alt="Тип відкривання" style="width:260px; display:block;">
-        ${trimPages[idx] ? `<img src="data:image/png;base64,${TRIMBOX_DIAGRAM_B64}" alt="Короб, добірна планка, лиштва" style="width:260px; display:block;">` : ''}
-      </div>
+      </div>`}
+      ${idx===sheetCount-1 ? renderSpecTermsBlock(sp) : ''}
     </div>`).join('')
     : pageNums.map((pn,idx)=>`
-    <div class="spec-sheet">
+    <div class="spec-sheet${idx===pageNums.length-1 && sp.kind!=='cutting'?' has-terms':''}">
       <div class="spec-head">
         <table class="spec-headinfo"><tr>
           <td><b>Замовлення</b><br><span class="mono" style="font-size:16px;">${esc(sp.number)}</span></td>
@@ -2796,6 +2936,7 @@ function renderSpecView(id){
         <div style="text-align:center; font-size:11px; margin-top:2px;">Термін ${esc(sp.productionDays)} днів</div>
       </div>
       ${sp.kind==='trim' ? renderTrimSpecPageTable(sp, pn, pages[pn]) : sp.kind==='cutting' ? renderCuttingSpecPageTable(sp, pn, pages[pn]) : renderSpecPageTable(sp, pn, pages[pn])}
+      ${idx===pageNums.length-1 && sp.kind!=='cutting' ? renderSpecTermsBlock(sp) : ''}
     </div>`).join('');
 
   // Розкрій — та сама специфікація по цьому ж замовленню, просто для іншого майстра. Друкується
@@ -2835,6 +2976,7 @@ function renderSpecView(id){
   return `
   <div class="toolbar no-print">
     <button class="btn btn-ghost" id="btnBackSpecs">← До списку специфікацій</button>
+    <button class="btn btn-primary" id="btnAddProduct">+ Товар</button>
     <button class="btn btn-primary" id="btnPrintSpec">Друк / Зберегти PDF</button>
     <button class="btn btn-ghost" id="btnExportSpecXls">Зберегти в Excel</button>
     ${(sp.cuttingEntries || sp.aluCuttingEntries) ? (state.notePickerOpen ? `
@@ -2852,7 +2994,7 @@ function renderSpecView(id){
   <div class="card no-print">
     <div class="card-title">Параметри замовлення</div>
     <div class="row2">
-      <div class="field"><label>№ замовлення</label><input id="sp_number" value="${esc(sp.number)}"></div>
+      <div class="field"><label>№ замовлення</label><input id="sp_number" value="${esc(sp.number)}" placeholder="Введіть номер замовлення"></div>
       <div class="field"><label>Дата</label><input id="sp_date" value="${esc(sp.date)}"></div>
     </div>
     <div class="row2">
@@ -2862,6 +3004,7 @@ function renderSpecView(id){
   </div>
 
   <div id="specSheet">
+    ${specCountDoors(sp)===0 ? `<div class="card empty no-print"><p>У цій специфікації ще немає дверей.</p><p>Натисніть «+ Товар», оберіть вкладку калькулятора і додайте двері.</p></div>` : ''}
     ${sheetsHtml}
     ${cuttingSheetsHtml}
     ${aluSheetsHtml}
@@ -2939,18 +3082,16 @@ function attachHandlers(){
     };
     const elBackFinish = document.getElementById(prefix+'_backfinish');
     if(elBackFinish) elBackFinish.oninput = ()=>{ f.backFinish=elBackFinish.value; };
+    const elLockType = document.getElementById(prefix+'_locktype');
+    if(elLockType) elLockType.onchange = ()=>{ f.lockType=elLockType.value; render(); };
+    const elLockCustom = document.getElementById(prefix+'_lockCustomText');
+    if(elLockCustom) elLockCustom.oninput = ()=>{ f.lockCustomText=elLockCustom.value; render(); };
     if(kind==='hidden'){
-      const elLockType = document.getElementById(prefix+'_locktype');
-      if(elLockType) elLockType.onchange = ()=>{ f.lockType=elLockType.value; render(); };
-      const elLockCustom = document.getElementById(prefix+'_lockCustomText');
-      if(elLockCustom) elLockCustom.oninput = ()=>{ f.lockCustomText=elLockCustom.value; render(); };
-      const elHandleModel = document.getElementById(prefix+'_handlemodel');
-      if(elHandleModel) elHandleModel.onchange = ()=>{ f.handleModel=elHandleModel.value; render(); };
-      ['profileColor','hingeColor','lockColor','sealColor','handleColor'].forEach(key=>{
+      ['profileColor','hingeColor','lockColor','sealColor'].forEach(key=>{
         const sel = document.getElementById(prefix+'_'+key);
-        if(sel) sel.onchange = ()=>{ f[key]=sel.value; render(); };
+        if(sel) sel.onchange = ()=>{ if(HW_COLOR_KEYS.includes(key)) setHardwareColor(f,key,sel.value); else f[key]=sel.value; render(); };
         const cus = document.getElementById(prefix+'_'+key+'Custom');
-        if(cus) cus.oninput = ()=>{ f[key+'Custom']=cus.value; render(); };
+        if(cus) cus.oninput = ()=>{ if(HW_COLOR_KEYS.includes(key)) setHardwareColorCustom(f,key,cus.value); else f[key+'Custom']=cus.value; render(); };
       });
     }
   });
@@ -2979,11 +3120,12 @@ function attachHandlers(){
     state.tf.woodSchemeDims[scheme][key] = inp.value;
     render();
   });
-  ['sealColor','lockColor','hingeColor','handleColor','profileColor','insertColor','glassColor'].forEach(key=>{
+  ['sealColor','lockColor','hingeColor','profileColor','insertColor','glassColor'].forEach(key=>{
+    const isHw = HW_COLOR_KEYS.includes(key);
     const sel = document.getElementById('t_'+key);
-    if(sel) sel.onchange = ()=>{ state.tf[key]=sel.value; render(); };
+    if(sel) sel.onchange = ()=>{ if(isHw) setHardwareColor(state.tf,key,sel.value); else state.tf[key]=sel.value; render(); };
     const cus = document.getElementById('t_'+key+'Custom');
-    if(cus) cus.oninput = ()=>{ state.tf[key+'Custom']=cus.value; };
+    if(cus) cus.oninput = ()=>{ if(isHw){ setHardwareColorCustom(state.tf,key,cus.value); render(); } else state.tf[key+'Custom']=cus.value; };
   });
 
   document.querySelectorAll('[data-extra]').forEach(chk=> chk.onchange = ()=>{
@@ -3007,8 +3149,8 @@ function attachHandlers(){
     if(!calc || calc.incomplete) return;
     const baseDetails = buildDetails(calc, kind, f);
     const item = { uid:uid(), type:kind, mount:kind, title:calc.series.name,
-      w:calc.w, h:calc.h, qty:parseInt(f.qty)||1, baseUnit:calc.unit, baseDetails:baseDetails, unit:calc.unit, details:baseDetails };
-    applyFinalClientMarkup(item);
+      w:calc.w, h:calc.h, qty:parseInt(f.qty)||1, unit:calc.unit, details:baseDetails,
+      priceBlock: Math.round((calc.basePrice||0)*100)/100, priceOpts: Math.round(((calc.unit||0)-(calc.basePrice||0))*100)/100 };
     if(kind==='hidden'){
       item.spec = {
         profileName: calc.series.name,
@@ -3022,12 +3164,11 @@ function attachHandlers(){
         lockType: f.lockType, lockCustomText: f.lockCustomText,
         lockColor: colorValue(f.lockColor,f.lockColorCustom),
         sealColor: colorValue(f.sealColor,f.sealColorCustom),
-        handleModel: f.handleModel, handleColor: colorValue(f.handleColor,f.handleColorCustom),
         widthSurchargeAmount: calc.widthSurchargeAmount||0,
         widthSurchargePercent: calc.extraWidthPercent||0,
         widthSurchargeBase: (calc.series && calc.series.widthSurcharge) ? calc.series.widthSurcharge.baseWidth : 0,
         widthSurchargeSteps: calc.widthSurchargeSteps||0,
-        selectedExtras: (calc.extras||[]).map(e=>({name:e.name, qty:e.qty||0, amount:e.computed||0}))
+        selectedExtras: (calc.extras||[]).map(e=>({name:e.name, qty:e.qty||0, amount:e.computed||0, unit:e.unit||'fixed', price:e.price}))
       };
     } else if(kind==='trim'){
       item.spec = {
@@ -3046,13 +3187,13 @@ function attachHandlers(){
         widthSurchargePercent: calc.extraWidthPercent||0,
         widthSurchargeBase: (calc.series && calc.series.widthSurcharge) ? calc.series.widthSurcharge.baseWidth : 0,
         widthSurchargeSteps: calc.widthSurchargeSteps||0,
-        selectedExtras: (calc.extras||[]).map(e=>({name:e.name, qty:e.qty||0, amount:e.computed||0})),
+        selectedExtras: (calc.extras||[]).map(e=>({name:e.name, qty:e.qty||0, amount:e.computed||0, unit:e.unit||'fixed', price:e.price})),
         lyshtvaSets: f.lyshtvaSets||'2',
         doorColorRal: f.doorColorRal||'',
         sealColor: colorValue(f.sealColor,f.sealColorCustom),
+        lockType: f.lockType||'AGB стандарт', lockCustomText: f.lockCustomText||'',
         lockColor: colorValue(f.lockColor,f.lockColorCustom),
         hingeColor: colorValue(f.hingeColor,f.hingeColorCustom),
-        handleColor: colorValue(f.handleColor,f.handleColorCustom),
         profileColor: /^alum/i.test(calc.series.name) ? colorValue(f.profileColor,f.profileColorCustom) : '',
         alumFrameAmount: calc.alumFrameAmount||0,
         trimModelLabel: (getTrimModelCatalog().find(r=>r.id===f.trimModelImageId)||{}).finishLabel || '',
@@ -3064,54 +3205,19 @@ function attachHandlers(){
         hingeName: hingeName(calc.hingeType), hingeCode: calc.hingeType, hingeQty: calc.hingeQty
       };
     }
-    state.currentObject.items = [...(state.currentObject.items||[]), item];
-    await storeSet(KEYS.currentObject, state.currentObject);
-    state.tab='object'; render();
-  });
-
-  // ---- OBJECT ----
-  const oc = document.getElementById('o_client'); if(oc) oc.oninput = async ()=>{ state.currentObject.client=oc.value; await storeSet(KEYS.currentObject, state.currentObject); };
-  const oo = document.getElementById('o_object'); if(oo) oo.oninput = async ()=>{ state.currentObject.object=oo.value; await storeSet(KEYS.currentObject, state.currentObject); };
-  const ofc = document.getElementById('o_finalClient');
-  if(ofc) ofc.onchange = async ()=>{
-    state.finalClientMode = ofc.checked;
-    (state.currentObject.items||[]).forEach(applyFinalClientMarkup);
-    await storeSet(KEYS.finalClientMode, state.finalClientMode);
-    await storeSet(KEYS.currentObject, state.currentObject);
+    const act = activeSpec();
+    if(!act){ alert('Спочатку створіть або відкрийте специфікацію (вкладка «Специфікації»).'); return; }
+    // перед додаванням беремо свіжу копію з бази — раптом її за цей час хтось змінив
+    const sp = (await specLoadOne(act.id)) || act;
+    specAddItem(sp, item);
+    await persistSpec(sp);
+    state.specifications = state.specifications.map(x=>x.id===sp.id ? sp : x);
+    f.hwTouched = false; // наступна двері знову почне з "перший колір — всій фурнітурі"
     render();
-  };
-  const ofp = document.getElementById('o_finalClientPercent');
-  if(ofp){
-    ofp.oninput = ()=>{ state.finalClientPercent = ofp.value; };
-    ofp.onblur = async ()=>{
-      (state.currentObject.items||[]).forEach(applyFinalClientMarkup);
-      await storeSet(KEYS.finalClientPercent, state.finalClientPercent);
-      await storeSet(KEYS.currentObject, state.currentObject);
-      render();
-    };
-    ofp.onkeydown = (e)=>{ if(e.key==='Enter') ofp.blur(); };
-  }
-  document.querySelectorAll('[data-remove-item]').forEach(b=> b.onclick = async ()=>{
-    state.currentObject.items = state.currentObject.items.filter(i=>i.uid!==b.dataset.removeItem);
-    await storeSet(KEYS.currentObject, state.currentObject); render();
+    window.scrollTo({top:0, behavior:'smooth'});
   });
-  const btnClear = document.getElementById('btnClearObject');
-  if(btnClear) btnClear.onclick = async ()=>{
-    if(!confirm('Очистити список дверей поточного об\'єкта?')) return;
-    state.currentObject.items = []; await storeSet(KEYS.currentObject, state.currentObject); render();
-  };
-  const btnInv = document.getElementById('btnMakeInvoice');
-  if(btnInv) btnInv.onclick = async ()=>{
-    const o = state.currentObject;
-    const total = o.items.reduce((s,i)=>s+i.unit*i.qty,0);
-    const number = String(state.invoices.length+1).padStart(3,'0')+'-'+new Date().getFullYear();
-    const inv = { id:uid(), number, createdAt:Date.now(), date:new Date().toLocaleDateString('ru-RU'), client:o.client, object:o.object, items:o.items, total };
-    state.invoices = [...state.invoices, inv];
-    await storeSet(KEYS.invoices, state.invoices);
-    state.currentObject = {client:'', object:'', items:[]};
-    await storeSet(KEYS.currentObject, state.currentObject);
-    state.tab='invoices'; state.viewInvoiceId=inv.id; render();
-  };
+  document.querySelectorAll('[data-goto-specs]').forEach(b=> b.onclick = ()=>{ state.tab='specs'; state.viewSpecId=null; window.scrollTo(0,0); render(); });
+  document.querySelectorAll('[data-goto-spec]').forEach(b=> b.onclick = ()=>{ state.tab='specs'; state.viewSpecId=b.dataset.gotoSpec; window.scrollTo(0,0); render(); });
 
   // ---- PRICES: hingeRef + extras catalogs ----
   document.querySelectorAll('tr[data-row]').forEach(tr=>{
@@ -3218,95 +3324,29 @@ function attachHandlers(){
   document.querySelectorAll('[data-export-series]').forEach(b=> b.onclick = ()=> exportSeriesCSV(b.dataset.exportSeries));
   document.querySelectorAll('[data-import-series]').forEach(inp=> inp.onchange = (e)=> importSeriesCSV(inp.dataset.importSeries, e.target.files[0]));
 
-  // ---- COMPANY ----
-  const btnSaveCo = document.getElementById('btnSaveCompany');
-  if(btnSaveCo) btnSaveCo.onclick = async ()=>{
-    const co = state.companies.find(x=>x.id===state.activeCompanyId);
-    if(co){
-      co.name = document.getElementById('c_name').value;
-      co.requisites = document.getElementById('c_requisites').value;
-      co.phone = document.getElementById('c_phone').value;
-      co.address = document.getElementById('c_address').value;
-    }
-    await storeSet(KEYS.companies, state.companies); render();
-  };
-  const btnNewCo = document.getElementById('btnNewCompany');
-  if(btnNewCo) btnNewCo.onclick = async ()=>{
-    const co = {id:uid(), name:'', requisites:'', phone:'', address:''};
-    state.companies = [...state.companies, co];
-    state.activeCompanyId = co.id;
-    await storeSet(KEYS.companies, state.companies);
-    await storeSet(KEYS.activeCompanyId, state.activeCompanyId);
-    render();
-  };
-  document.querySelectorAll('[data-select-company]').forEach(b=> b.onclick = async ()=>{
-    state.activeCompanyId = b.dataset.selectCompany;
-    await storeSet(KEYS.activeCompanyId, state.activeCompanyId);
-    render();
-  });
-  const btnDelCo = document.getElementById('btnDeleteCompany');
-  if(btnDelCo) btnDelCo.onclick = async ()=>{
-    if(state.companies.length<=1) return;
-    state.companies = state.companies.filter(x=>x.id!==state.activeCompanyId);
-    state.activeCompanyId = state.companies[0].id;
-    await storeSet(KEYS.companies, state.companies);
-    await storeSet(KEYS.activeCompanyId, state.activeCompanyId);
-    render();
-  };
-
-  // ---- INVOICES ----
-  document.querySelectorAll('[data-view-invoice]').forEach(el=> el.onclick = ()=>{ state.viewInvoiceId=el.dataset.viewInvoice; render(); });
-  const btnBack = document.getElementById('btnBackInvoices'); if(btnBack) btnBack.onclick = ()=>{ state.viewInvoiceId=null; render(); };
-  const btnPrint = document.getElementById('btnPrintInvoice'); if(btnPrint) btnPrint.onclick = ()=> window.print();
-  const invNumberInput = document.getElementById('inv_number');
-  if(invNumberInput) invNumberInput.onblur = async ()=>{
-    const inv = state.invoices.find(i=>i.id===state.viewInvoiceId); if(!inv) return;
-    if(invNumberInput.value !== inv.number){
-      inv.number = invNumberInput.value;
-      await storeSet(KEYS.invoices, state.invoices);
-    }
-  };
-  document.querySelectorAll('[data-del-invoice]').forEach(b=> b.onclick = async (e)=>{
-    e.stopPropagation();
-    if(!confirm('Видалити цей рахунок?')) return;
-    state.invoices = state.invoices.filter(i=>i.id!==b.dataset.delInvoice);
-    await storeSet(KEYS.invoices, state.invoices); render();
-  });
-
   // ---- SPECIFICATIONS ----
   const btnNewSpec = document.getElementById('btnNewSpec');
-  if(btnNewSpec) btnNewSpec.onclick = ()=>{ state.specPicker = true; render(); };
-  const btnCancelPicker = document.getElementById('btnCancelPicker');
-  if(btnCancelPicker) btnCancelPicker.onclick = ()=>{ state.specPicker = false; render(); };
-  document.querySelectorAll('[data-pick-invoice]').forEach(el=> el.onclick = async ()=>{
-    const inv = state.invoices.find(i=>i.id===el.dataset.pickInvoice); if(!inv) return;
-    const hasHidden = inv.items.some(i=>i.type==='hidden');
-    const hasTrim = inv.items.some(i=>i.type==='trim');
-    const kind = hasHidden && hasTrim ? 'mixed' : (hasTrim ? 'trim' : 'hidden');
-    const sp = {
-      id:uid(), number:inv.number, invoiceId:inv.id, createdAt:Date.now(),
-      date:new Date().toLocaleDateString('ru-RU'), offerValidDays:2, productionDays:45,
-      kind,
-      entries: kind==='trim' ? buildTrimSpecFromInvoice(inv) : buildSpecFromInvoice(inv),
-      trimEntries: kind==='mixed' ? buildTrimSpecFromInvoice(inv) : undefined,
-      // Специфікація для розкрійника — той самий заказ, для іншого майстра. Друкується разом з
-      // основною, тому створюється автоматично тут же, а не як окремий документ.
-      cuttingEntries: hasTrim ? buildCuttingSpecFromInvoice(inv) : undefined,
-      aluCuttingEntries: hasHidden ? buildAluCuttingSpecFromInvoice(inv) : undefined
-    };
+  if(btnNewSpec) btnNewSpec.onclick = async ()=>{
+    const sp = {id:uid(), number:'', createdAt:Date.now(), date:new Date().toLocaleDateString('ru-RU'),
+      offerValidDays:2, productionDays:45, rate:state.lastRate, kind:'hidden', entries:[]};
     state.specifications = [...state.specifications, sp];
-    await storeSet(KEYS.specs, state.specifications);
-    state.specPicker = false; state.viewSpecId = sp.id; render();
-  });
-  document.querySelectorAll('[data-view-spec]').forEach(el=> el.onclick = ()=>{ state.viewSpecId = el.dataset.viewSpec; render(); });
+    await persistSpec(sp);
+    setActiveSpec(sp.id);
+    state.viewSpecId = sp.id; render();
+  };
+  document.querySelectorAll('[data-view-spec]').forEach(el=> el.onclick = ()=>{ setActiveSpec(el.dataset.viewSpec); state.viewSpecId = el.dataset.viewSpec; render(); });
   document.querySelectorAll('[data-del-spec]').forEach(b=> b.onclick = async (e)=>{
     e.stopPropagation();
     if(!confirm('Видалити цю специфікацію?')) return;
-    state.specifications = state.specifications.filter(s=>s.id!==b.dataset.delSpec);
-    await storeSet(KEYS.specs, state.specifications); render();
+    const id = b.dataset.delSpec;
+    state.specifications = state.specifications.filter(s=>s.id!==id);
+    if(state.activeSpecId===id) setActiveSpec(null);
+    await specDeleteDoc(id); render();
   });
   const btnBackSpecs = document.getElementById('btnBackSpecs');
-  if(btnBackSpecs) btnBackSpecs.onclick = ()=>{ state.viewSpecId=null; state.notePickerOpen=false; render(); };
+  if(btnBackSpecs) btnBackSpecs.onclick = ()=>{ state.viewSpecId=null; state.notePickerOpen=false; render(); refreshSpecsList(); };
+  const btnAddProduct = document.getElementById('btnAddProduct');
+  if(btnAddProduct) btnAddProduct.onclick = ()=>{ state.tab = state.lastCalcTab || 'calcHidden'; state.viewSpecId=null; window.scrollTo(0,0); render(); };
   const btnPrintSpec = document.getElementById('btnPrintSpec');
   if(btnPrintSpec) btnPrintSpec.onclick = ()=> window.print();
   const btnExportSpecXls = document.getElementById('btnExportSpecXls');
@@ -3317,63 +3357,64 @@ function attachHandlers(){
     else if(sp.kind==='mixed'){
       exportSpecXls(state.viewSpecId, sp.entries, '-hidden');
       exportTrimSpecXls(state.viewSpecId, sp.trimEntries||[], '-wood');
-    } else if(sp.kind==='cutting'){ /* Excel-експорт для розкрою поки не зроблений — тільки PDF/друк */ }
-    else exportSpecXls(state.viewSpecId);
+    } else exportSpecXls(state.viewSpecId);
   };
+  const curSpec = ()=> state.specifications.find(s=>s.id===state.viewSpecId);
   const btnAddSpecNote = document.getElementById('btnAddSpecNote');
   if(btnAddSpecNote) btnAddSpecNote.onclick = async ()=>{
-    const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
+    const sp = curSpec(); if(!sp) return;
     if(sp.cuttingEntries || sp.aluCuttingEntries){ state.notePickerOpen = true; render(); return; }
     sp.entries.push({id:uid(), type:'note', text:''});
-    await storeSet(KEYS.specs, state.specifications); render();
+    await persistSpec(sp); render();
   };
   const btnCancelNotePicker = document.getElementById('btnCancelNotePicker');
   if(btnCancelNotePicker) btnCancelNotePicker.onclick = ()=>{ state.notePickerOpen = false; render(); };
   const btnAddNoteToSpec = document.getElementById('btnAddNoteToSpec');
   if(btnAddNoteToSpec) btnAddNoteToSpec.onclick = async ()=>{
-    const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
+    const sp = curSpec(); if(!sp) return;
+    // у змішаній специфікації "в специфікацію" = в таблицю скритого монтажу (як і раніше)
     sp.entries.push({id:uid(), type:'note', text:''});
     state.notePickerOpen = false;
-    await storeSet(KEYS.specs, state.specifications); render();
+    await persistSpec(sp); render();
   };
   const btnAddNoteToCutting = document.getElementById('btnAddNoteToCutting');
   if(btnAddNoteToCutting) btnAddNoteToCutting.onclick = async ()=>{
-    const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
+    const sp = curSpec(); if(!sp) return;
     sp.cuttingEntries = sp.cuttingEntries || [];
     sp.cuttingEntries.push({id:uid(), type:'note', text:''});
     state.notePickerOpen = false;
-    await storeSet(KEYS.specs, state.specifications); render();
+    await persistSpec(sp); render();
   };
   const btnAddNoteToAlu = document.getElementById('btnAddNoteToAlu');
   if(btnAddNoteToAlu) btnAddNoteToAlu.onclick = async ()=>{
-    const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
+    const sp = curSpec(); if(!sp) return;
     sp.aluCuttingEntries = sp.aluCuttingEntries || [];
     sp.aluCuttingEntries.push({id:uid(), type:'note', text:''});
     state.notePickerOpen = false;
-    await storeSet(KEYS.specs, state.specifications); render();
+    await persistSpec(sp); render();
   };
   const btnAddSpecDoor = document.getElementById('btnAddSpecDoor');
   if(btnAddSpecDoor) btnAddSpecDoor.onclick = async ()=>{
-    const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
-    sp.entries.push(sp.kind==='trim' ? blankTrimDoorEntry() : sp.kind==='cutting' ? blankCuttingDoorEntry() : blankDoorEntry());
-    await storeSet(KEYS.specs, state.specifications); render();
+    const sp = curSpec(); if(!sp) return;
+    sp.entries.push(sp.kind==='trim' ? blankTrimDoorEntry() : blankDoorEntry());
+    await persistSpec(sp); render();
   };
   ['sp_number','sp_date','sp_validdays','sp_proddays'].forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.oninput = async ()=>{
-      const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
+      const sp = curSpec(); if(!sp) return;
       if(id==='sp_number') sp.number=el.value;
       else if(id==='sp_date') sp.date=el.value;
       else if(id==='sp_validdays') sp.offerValidDays=el.value;
       else if(id==='sp_proddays') sp.productionDays=el.value;
-      await storeSet(KEYS.specs, state.specifications);
+      await persistSpec(sp);
     };
   });
   document.querySelectorAll('[data-specfield]').forEach(inp=>{
     const commit = async ()=>{
-      const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
-      const arr = sp.entries.find(x=>x.id===inp.dataset.entryId) ? sp.entries : (sp.trimEntries||[]);
-      const en = arr.find(x=>x.id===inp.dataset.entryId); if(!en) return;
+      const sp = curSpec(); if(!sp) return;
+      const found = specFindEntry(sp, inp.dataset.entryId); if(!found) return;
+      const en = found.entry;
       const f = inp.dataset.specfield;
       if(f==='blockH' || f==='blockW'){
         const bh = f==='blockH'?inp.value:(en.blockSize||'').split(/[x×]/i)[0]||'';
@@ -3385,10 +3426,30 @@ function attachHandlers(){
         en.panelSize = (ph||'')+'×'+(pw||'');
       } else {
         en[f] = inp.value;
+        if(en.type==='note' && en.auto) delete en.auto; // відредагована вручну примітка більше не перераховується автоматично
       }
-      await storeSet(KEYS.specs, state.specifications);
+      await persistSpec(sp);
     };
-    if(inp.tagName==='TEXTAREA'){
+    if(inp.dataset.noteTa){
+      // Примітка: висоту задає сам рамковий блок (його можна тягнути за ручку); поле тільки не дає тексту обрізатись.
+      const fit = ()=>{ inp.style.minHeight='0'; inp.style.height='0'; const need=inp.scrollHeight; inp.style.height=''; inp.style.minHeight=need+'px'; const bx=inp.closest('[data-note-box]'); if(bx) bx.style.minHeight=(need+14)+'px'; /* блок не стискається менше за текст */ };
+      inp.oninput = fit; inp.onchange = commit; fit();
+      const box = inp.closest('[data-note-box]');
+      if(box && !box._sizeBound){
+        box._sizeBound = true;
+        // Розмір, який користувач задав ручкою (inline width/height), запам'ятовуємо в самій примітці.
+        let t = null;
+        const saveSize = async ()=>{
+          const sp = curSpec(); if(!sp) return;
+          const found = specFindEntry(sp, box.dataset.noteBox); if(!found) return;
+          const w = box.style.width ? parseInt(box.style.width) : 0, h = box.style.height ? parseInt(box.style.height) : 0;
+          if((w||0)===(found.entry.boxW||0) && (h||0)===(found.entry.boxH||0)) return;
+          if(w) found.entry.boxW = w; if(h) found.entry.boxH = h;
+          await persistSpec(sp);
+        };
+        if(window.ResizeObserver) new ResizeObserver(()=>{ fit(); clearTimeout(t); t = setTimeout(saveSize, 500); }).observe(box);
+      }
+    } else if(inp.tagName==='TEXTAREA'){
       // Keep typing smooth (no full re-render on every keystroke): live DOM value is what actually
       // gets printed anyway, we just grow the box as they type and persist the value on blur/change.
       inp.oninput = ()=>{ inp.style.height='auto'; inp.style.height=inp.scrollHeight+'px'; };
@@ -3400,26 +3461,27 @@ function attachHandlers(){
       inp.onchange = async ()=>{ await commit(); render(); };
     }
   });
+  document.querySelectorAll('[data-ratefield]').forEach(inp=> inp.onchange = async ()=>{
+    const sp = curSpec(); if(!sp) return;
+    sp.rate = inp.value; state.lastRate = inp.value; // останнє введене значення підтягується в нові специфікації
+    await storeSet('doors:lastRate', inp.value);
+    await persistSpec(sp); render();
+  });
   document.querySelectorAll('[data-move-entry]').forEach(b=> b.onclick = async ()=>{
-    const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
-    const inHidden = sp.entries.some(x=>x.id===b.dataset.moveEntry);
-    const arrName = inHidden ? 'entries' : 'trimEntries';
-    const arr = sp[arrName]||[];
-    const idx = arr.findIndex(x=>x.id===b.dataset.moveEntry); if(idx<0) return;
+    const sp = curSpec(); if(!sp) return;
     const dir = b.dataset.dir==='up' ? -1 : 1;
-    const swapIdx = idx+dir;
-    if(swapIdx<0 || swapIdx>=arr.length) return;
-    [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
-    sp[arrName] = arr;
-    await storeSet(KEYS.specs, state.specifications); render();
+    if(specMoveEntry(sp, b.dataset.moveEntry, dir)){ await persistSpec(sp); render(); }
   });
   document.querySelectorAll('[data-del-entry]').forEach(b=> b.onclick = async ()=>{
-    const sp = state.specifications.find(s=>s.id===state.viewSpecId); if(!sp) return;
-    if(!confirm('Видалити цей рядок зі специфікації?')) return;
-    const inHidden = sp.entries.some(x=>x.id===b.dataset.delEntry);
-    if(inHidden) sp.entries = sp.entries.filter(x=>x.id!==b.dataset.delEntry);
-    else sp.trimEntries = (sp.trimEntries||[]).filter(x=>x.id!==b.dataset.delEntry);
-    await storeSet(KEYS.specs, state.specifications); render();
+    const sp = curSpec(); if(!sp) return;
+    const found = specFindEntry(sp, b.dataset.delEntry); if(!found) return;
+    const e = found.entry;
+    const msg = e.type==='note' ? 'Видалити цю примітку?'
+      : e.did ? 'Видалити ці двері з усіх таблиць специфікації (основна, розкрій / різання профілю)?'
+      : 'Видалити цей рядок зі специфікації?';
+    if(!confirm(msg)) return;
+    specDeleteEntry(sp, b.dataset.delEntry);
+    await persistSpec(sp); render();
   });
 }
 
@@ -3451,6 +3513,14 @@ function downloadHtmlAsXls(filename, htmlTable){
   const a = document.createElement('a'); a.href=url; a.download=filename; a.click();
   URL.revokeObjectURL(url);
 }
+// Шапка таблиць в Excel — так само жовта, а «Врізання ручки» і «WC/PZ» — помаранчево-червоні (як у PDF)
+function specExcelColorHeaders(html){
+  return html.replace(/<th([^>]*)>([\s\S]*?)<\/th>/g, (m, attrs, inner)=>{
+    const col = /Врізання ручки|WC\/PZ/.test(inner) ? '#FF5A1F' : '#FFFF00';
+    attrs = attrs.includes('style="') ? attrs.replace('style="', 'style="background:'+col+'; ') : attrs+' style="background:'+col+';"';
+    return '<th'+attrs+' bgcolor="'+col+'">'+inner+'</th>';
+  });
+}
 function exportSpecXls(specId, entriesOverride, filenameSuffix){
   const sp = state.specifications.find(x=>x.id===specId); if(!sp) return;
   const F = 'font-family:Arial,sans-serif;';
@@ -3471,7 +3541,7 @@ function exportSpecXls(specId, entriesOverride, filenameSuffix){
   let n=0;
   const buildRows = (pageEntries)=> pageEntries.map(e=>{
     n++;
-    if(e.type==='note'){ return `<tr><td style="${F} ${FS} ${CTR} font-weight:bold;">${n}</td><td colspan="17" style="font-weight:bold; ${F} ${FS} ${CTR} ${WRAP}">${esc(e.text||'')}</td><td style="${F} ${FS} ${CTR} font-weight:bold;">${n}</td></tr>`; }
+    if(e.type==='note'){ return `<tr><td style="${F} ${FS} ${CTR} font-weight:bold;"></td><td colspan="17" style="font-weight:bold; ${F} ${FS} ${CTR} ${WRAP}">${esc(e.text||'')}</td><td style="${F} ${FS} ${CTR} font-weight:bold;"></td></tr>`; }
     const [bh,bw]=(e.blockSize||'').split(/[x×]/i); const [ph,pw]=(e.panelSize||'').split(/[x×]/i);
     const vals = [e.name,bh,bw,ph,pw,e.finish,e.profileColor,e.opening,e.hinge,e.hingeQty,e.boxType,e.handle,e.wc,e.lockMech,e.lockColor,e.sealColor,e.hingeColor];
     const dimCols = new Set([1,2,3,4]); // bh,bw,ph,pw share one fixed width so all four line up identically
@@ -3507,12 +3577,12 @@ function exportSpecXls(specId, entriesOverride, filenameSuffix){
     <tr><th style="${FS} width:${colWidths[2]}px;">В</th><th style="${FS} width:${colWidths[3]}px;">Ш</th><th style="${FS} width:${colWidths[4]}px;">В</th><th style="${FS} width:${colWidths[5]}px;">Ш</th></tr>
     ${buildRows(pageEntries)}
     </table>
-    ${isLastPage ? `<table style="${F} margin-top:8px;"><tr><td style="font-size:10pt; color:#666;">Схема типів відкривання дверей — див. PDF-версію специфікації.</td></tr></table>` : ''}`;
+    ${isLastPage ? `<table style="${F} margin-top:8px;"><tr><td style="font-size:10pt; color:#666;">Схема типів відкривання дверей — див. PDF-версію специфікації.</td></tr></table>${specExcelBlocks(sp, filenameSuffix==='-hidden'?'h':'all', 19)}` : ''}`;
 
   const pageBreakDiv = '<div style="page-break-before:always; mso-page-break-before:always; mso-special-character:page-break;"></div>';
   const allPages = pages.map((pageEntries,i)=> (i>0 ? pageBreakDiv : '') + buildPage(pageEntries, i===pages.length-1)).join('');
 
-  downloadHtmlAsXls('specification-'+(sp.number||'').replace(/[^a-zA-Z0-9-]+/g,'-')+(filenameSuffix||'')+'.xls', allPages);
+  downloadHtmlAsXls('specification-'+(sp.number||'').replace(/[^a-zA-Z0-9-]+/g,'-')+(filenameSuffix||'')+'.xls', specExcelColorHeaders(allPages));
 }
 function exportTrimSpecXls(specId, entriesOverride, filenameSuffix){
   const sp = state.specifications.find(x=>x.id===specId); if(!sp) return;
@@ -3536,7 +3606,7 @@ function exportTrimSpecXls(specId, entriesOverride, filenameSuffix){
   let n=0;
   const buildRows = (pageEntries)=> pageEntries.map(e=>{
     n++;
-    if(e.type==='note'){ return `<tr><td style="${F} ${FS} ${CTR} font-weight:bold;">${n}</td><td colspan="19" style="font-weight:bold; ${F} ${FS} ${CTR} ${WRAP}">${esc(e.text||'')}</td><td style="${F} ${FS} ${CTR} font-weight:bold;">${n}</td></tr>`; }
+    if(e.type==='note'){ return `<tr><td style="${F} ${FS} ${CTR} font-weight:bold;"></td><td colspan="19" style="font-weight:bold; ${F} ${FS} ${CTR} ${WRAP}">${esc(e.text||'')}</td><td style="${F} ${FS} ${CTR} font-weight:bold;"></td></tr>`; }
     const [bh,bw]=(e.blockSize||'').split(/[x×]/i); const [ph,pw]=(e.panelSize||'').split(/[x×]/i);
     const [modelLine, collectionLine] = (e.name||'').split('\n'); // "WOOD 02" на верхньому рядку, колекція ("40"/"50") — на нижньому, як у вашому зразку
     const restVals = [bh,bw,ph,pw,e.dobirnaPlanka,e.lyshtva,e.finish,e.decor,e.opening,e.hinge,e.hingeQty,e.handle,e.wc,e.lockMech,e.lockColor,e.sealColor,e.hingeColor,e.profileColor];
@@ -3590,12 +3660,12 @@ function exportTrimSpecXls(specId, entriesOverride, filenameSuffix){
     ${buildRows(pageEntries)}
     ${isLastPage ? `<tr><td colspan="2" style="border:none; text-align:left; font-size:10pt; color:#666; font-weight:normal;">Схема короба / добірної планки / лиштви — див. PDF-версію специфікації.</td><td colspan="18" style="border:none;"></td></tr>` : ''}
     </tbody>
-  </table>`;
+  </table>${isLastPage ? specExcelBlocks(sp, filenameSuffix==='-wood'?'t':'all', 21) : ''}`;
 
   const pageBreakDiv = '<div style="page-break-before:always; mso-page-break-before:always; mso-special-character:page-break;"></div>';
   const allTables = pages.map((pageEntries,i)=> (i>0 ? pageBreakDiv : '') + buildTable(pageEntries, i===pages.length-1)).join('');
 
-  downloadHtmlAsXls('specification-'+(sp.number||'').replace(/[^a-zA-Z0-9-]+/g,'-')+(filenameSuffix||'')+'.xls', allTables);
+  downloadHtmlAsXls('specification-'+(sp.number||'').replace(/[^a-zA-Z0-9-]+/g,'-')+(filenameSuffix||'')+'.xls', specExcelColorHeaders(allTables));
 }
 function exportSeriesCSV(seriesId){
   const s = state.series.find(x=>x.id===seriesId); if(!s) return;
@@ -3639,11 +3709,21 @@ function importSeriesCSV(seriesId, file){
 document.getElementById('tabs').addEventListener('click', (e)=>{
   const btn = e.target.closest('.tab'); if(!btn) return;
   state.tab = btn.dataset.tab;
-  if(state.tab!=='invoices') state.viewInvoiceId = null;
-  if(state.tab!=='specs'){ state.viewSpecId = null; state.specPicker = false; state.notePickerOpen = false; }
+  if(state.tab==='calcHidden' || state.tab==='calcTrim') state.lastCalcTab = state.tab;
+  if(state.tab!=='specs'){ state.viewSpecId = null; state.notePickerOpen = false; }
   window.scrollTo(0, 0); // переключення вкладки — завжди починаємо згори, а не там, де було раніше
   render();
+  if(state.tab==='specs') refreshSpecsList();
 });
+// Підтягуємо актуальний список специфікацій з бази (їх могли додати/змінити інші менеджери).
+async function refreshSpecsList(){
+  if(state.tab!=='specs' || state.viewSpecId) return;
+  const fresh = await specsLoadAll();
+  if(state.tab!=='specs' || state.viewSpecId) return; // за час завантаження користувач вже відкрив специфікацію
+  state.specifications = fresh;
+  if(state.activeSpecId && !fresh.find(x=>x.id===state.activeSpecId)) setActiveSpec(null);
+  render();
+}
 
 // Клік будь-де поза полем "Ширина"/"Висота" — примусово знімаємо з нього фокус, щоб округлення
 // до 5мм спрацьовувало навіть при кліку на порожнє місце сторінки, а не лише на інше поле.
