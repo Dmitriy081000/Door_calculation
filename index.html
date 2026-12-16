@@ -2187,11 +2187,11 @@ function specAddItem(sp, item){
     const copy = JSON.parse(JSON.stringify(src));
     if(item.type==='hidden'){
       L.h = L.h || specNewList(); L.alu = L.alu || specNewList();
-      L.h.push({...buildHiddenDoorEntry(item), did, src:copy, priceBlock:item.priceBlock, priceOpts:item.priceOpts});
+      L.h.push({...buildHiddenDoorEntry(item), did, src:copy, priceBlock:item.priceBlock, priceOpts:item.priceOpts, priceOptsRaw:item.priceOptsRaw});
       L.alu.push({...buildAluDoorEntry(item), did});
     } else {
       L.t = L.t || specNewList(); L.cut = L.cut || specNewList();
-      L.t.push({...buildTrimDoorEntry(item), did, src:copy, priceBlock:item.priceBlock, priceOpts:item.priceOpts});
+      L.t.push({...buildTrimDoorEntry(item), did, src:copy, priceBlock:item.priceBlock, priceOpts:item.priceOpts, priceOptsRaw:item.priceOptsRaw});
       L.cut.push({...buildCuttingDoorEntry(item), did});
     }
   }
@@ -2888,12 +2888,21 @@ function specCollectOptionLine(sp, which){
 }
 function specNum(v){ const n = parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.')); return isNaN(n) ? 0 : n; }
 function specFmt(n){ return String(Math.round((n||0)*100)/100).replace('.',','); }
+// Євро-ціни в специфікації — цілі (центи округлюємо); 1e-9 страхує від похибки float на .5
+function specEuro(v){ return Math.round(specNum(v)+1e-9); }
+// Частка від ціни блоку, що залежить від неї (надбавка за ширину + опції у відсотках): опція = ціна блоку × ставка
+function specPctRate(en){
+  const s = (en.src && en.src.spec) || null; if(!s) return 0;
+  let r = specNum(s.widthSurchargePercent)/100;
+  (s.selectedExtras||[]).forEach(x=>{ if(x.unit==='percent') r += specNum(x.price)/100; });
+  return r;
+}
 function specPriceData(sp, which){
   const L = specGetLists(sp);
   const groups = [];
   const mk = (label, arr)=>{
     const doors = (arr||[]).filter(e=>e.type==='door');
-    if(doors.length) groups.push({label, rows:doors.map((e,i)=>({n:i+1, e, block:specNum(e.priceBlock), opts:specNum(e.priceOpts)}))});
+    if(doors.length) groups.push({label, rows:doors.map((e,i)=>({n:i+1, e, block:specEuro(e.priceBlock), opts:specEuro(e.priceOpts)}))});
   };
   if(which!=='t') mk('Прихований монтаж', L.h);
   if(which!=='h') mk('WOOD', L.t);
@@ -2910,8 +2919,8 @@ function renderSpecPriceBlock(sp, which){
     (d.mixed ? `<tr><td colspan="5" class="pr-sub">${esc(g.label)}</td></tr>` : '') +
     g.rows.map(r=>`<tr>
       <td class="pr-y">${r.n}</td><td>-</td>
-      <td><input value="${esc(r.e.priceBlock==null?'':String(r.e.priceBlock).replace('.',','))}" data-specfield="priceBlock" data-entry-id="${r.e.id}" inputmode="decimal"></td>
-      <td><input value="${esc(r.e.priceOpts==null?'':String(r.e.priceOpts).replace('.',','))}" data-specfield="priceOpts" data-entry-id="${r.e.id}" inputmode="decimal"></td>
+      <td><input value="${esc(r.e.priceBlock==null||r.e.priceBlock===''?'':String(r.block))}" data-specfield="priceBlock" data-entry-id="${r.e.id}" inputmode="decimal"></td>
+      <td><input value="${esc(r.e.priceOpts==null||r.e.priceOpts===''?'':String(r.opts))}" data-specfield="priceOpts" data-entry-id="${r.e.id}" inputmode="decimal"></td>
       <td>${specFmt(r.block+r.opts)}</td></tr>`).join('')
   ).join('');
   return `<div class="spec-prices">
@@ -3320,7 +3329,7 @@ function attachHandlers(){
     const baseDetails = buildDetails(calc, kind, f);
     const item = { uid:uid(), type:kind, mount:kind, title:calc.series.name,
       w:calc.w, h:calc.h, qty:parseInt(f.qty)||1, unit:calc.unit, details:baseDetails,
-      priceBlock: Math.round((calc.basePrice||0)*100)/100, priceOpts: Math.round(((calc.unit||0)-(calc.basePrice||0))*100)/100 };
+      priceBlock: specEuro(calc.basePrice||0), priceOptsRaw: (calc.unit||0)-specEuro(calc.basePrice||0), priceOpts: specEuro((calc.unit||0)-specEuro(calc.basePrice||0)) };
     if(kind==='hidden'){
       item.spec = {
         profileName: calc.series.name,
@@ -3600,6 +3609,16 @@ function attachHandlers(){
         const ph = f==='panelH'?inp.value:(en.panelSize||'').split(/[x×]/i)[0]||'';
         const pw = f==='panelW'?inp.value:(en.panelSize||'').split(/[x×]/i)[1]||'';
         en.panelSize = (ph||'')+'×'+(pw||'');
+      } else if(f==='priceBlock'){
+        // Відсоткова частина опцій (надбавка за ширину, опції у %) залежить від ціни блоку — перераховуємо разом із нею
+        const ob = specNum(en.priceBlock), empty = String(inp.value).trim()==='';
+        const nb = empty ? 0 : specEuro(inp.value);
+        const raw0 = en.priceOptsRaw!=null ? specNum(en.priceOptsRaw) : specNum(en.priceOpts);
+        const raw = raw0 + (nb-ob)*specPctRate(en);
+        en.priceBlock = empty ? '' : nb; en.priceOptsRaw = raw; en.priceOpts = specEuro(raw);
+      } else if(f==='priceOpts'){
+        const empty = String(inp.value).trim()==='';
+        en.priceOpts = empty ? '' : specEuro(inp.value); en.priceOptsRaw = empty ? 0 : en.priceOpts;
       } else {
         en[f] = inp.value;
         if(en.type==='note' && en.auto) delete en.auto; // відредагована вручну примітка більше не перераховується автоматично
