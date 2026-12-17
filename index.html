@@ -206,6 +206,9 @@
   .pr-table input{width:100%; border:none; background:transparent; text-align:center; font:inherit; color:#000; padding:0; outline:none;}
   .pr-table input:focus{background:#FFF8EC;}
   .pr-table th:first-child, .pr-table td.pr-y:first-child{width:34px;}
+  .pr-table .pr-t{background:#6FE0D3; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .pr-table .pr-t input:focus{background:#B9F2EA;}
+  .spec-measure .pr-empty{display:none !important;}
   .pr-sum{font-size:14px; font-weight:700; padding-top:30px;}
   .pr-sum b{margin-left:18px;}
   .spec-col-numL{width:3%;} .spec-col-name{width:8%;} .spec-col-bh{width:4.7%;} .spec-col-bw{width:4%;}
@@ -252,6 +255,7 @@
     .spec-sheet:last-child{page-break-after:auto;}
     .spec-sheet.has-terms{height:auto; min-height:210mm;}
     .spec-terms{break-inside:avoid; page-break-inside:avoid;}
+    .pr-empty{display:none !important;} /* порожні рядки «ручки / монтаж / доставка» у друк не йдуть */
     .spec-head, .spec-page, .spec-table{min-width:0;}
     /* Розмір і орієнтацію листа НЕ задаємо, щоб у вікні друку були доступні «Макет», «Масштаб» (в т.ч. «Умістити на сторінку») та розмір паперу. Листи розраховані на A4 альбомний. */
     @page{ margin:0; }
@@ -2079,7 +2083,14 @@ function buildTrimDoorEntry(item){
   e.dobirnaPlanka = sp.trimPlankWidth || '';
   e.lyshtva = sp.lyshtvaSets || '2';
   e.finish = sp.doorColorRal || '';
-  e.decor = sp.alumInsert ? ('Молдинг '+sp.alumInsert) : sp.glassInsertA ? ('Скло '+sp.glassInsertA) : sp.glassColor ? ('Скло '+sp.glassColor) : 'Фрезерування';
+  // Декор: верхній рядок — що на полотні (скло / молдинг / фрезерування / без декору), нижній — колір алюмінієвого каркаса (лише для Alum-колекцій)
+  const glassW = c=> ({'Чорний':'Чорне','Білий':'Біле'}[c] || c); // «Скло» — середній рід
+  const decorTop = sp.alumInsert ? ('Молдинг/'+sp.alumInsert)
+    : sp.glassInsertA ? ('Скло/'+glassW(sp.glassInsertA))
+    : sp.glassColor ? ('Скло/'+glassW(sp.glassColor))
+    : (sp.woodSchemeKey && !WOOD_SCHEME_RECIPES[sp.woodSchemeKey]) ? 'Без декору' // модель без фрезерування (WOOD 00)
+    : 'Фрезерування';
+  e.decor = decorTop + (sp.profileColor ? '\n'+String(sp.modelName||'Alum').replace(/^Alum\s+55\s+/i,'Alum ')+'/'+sp.profileColor : '');
   e.opening = sp.opening==='inside' ? ('Інсайд\n'+(sp.openingSide==='right'?'Права':'Ліва')) : (sp.openingSide==='right'?'Права':'Ліва');
   e.hinge = sp.hingeName || '';
   e.hingeQty = sp.hingeQty || '';
@@ -2484,7 +2495,7 @@ function renderTrimSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
   // Колонка "Колір профілю" стосується лише алюмінієвого каркаса — показуємо її, тільки якщо у
   // специфікації взагалі є хоч одна алюмінієва двері (перевіряємо по всій специфікації, не лише
   // по цій сторінці, щоб колонка не з'являлась і не зникала між сторінками одного документа).
-  const allTrimEntries = sp.trimEntries || sp.entries || [];
+  const allTrimEntries = sp._colsFrom || sp.trimEntries || sp.entries || [];
   const showProfileColor = allTrimEntries.some(e=>e.type==='door' && e.profileColor);
   return `
   <div class="spec-page">
@@ -2581,7 +2592,7 @@ function renderTrimSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
         const resolved = getWoodSchemeDims(e.woodSchemeKey, e.woodSchemeDims||{}, pw, ph);
         const sig = e.woodSchemeKey+'|'+ph+'x'+pw+'|'+JSON.stringify(resolved);
         let g = schemeGroups.find(x=>x.sig===sig);
-        if(!g){ g = {sig, schemeKey:e.woodSchemeKey, dims:e.woodSchemeDims, w:pw, h:ph, label:e.decor||e.name, nums:[]}; schemeGroups.push(g); }
+        if(!g){ g = {sig, schemeKey:e.woodSchemeKey, dims:e.woodSchemeDims, w:pw, h:ph, label:(e.decor||'').split('\n')[0]||e.name, nums:[]}; schemeGroups.push(g); }
         g.nums.push(e._num);
       });
       const schemeCards = schemeGroups.map(g=>`
@@ -2589,12 +2600,23 @@ function renderTrimSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
           ${renderWoodSchemeSVG(g.schemeKey, g.dims||{}, g.w, g.h, true, true)}
           <div style="font-size:8px; font-weight:700; margin-top:2px;">№${g.nums.join(', ')} — ${esc(g.label)}</div>
         </div>`).join('');
+      const diagImgs = skipDiagram ? '' : `<img src="data:image/png;base64,${OPENING_DIAGRAM_B64}" alt="Тип відкривання" style="width:180px; display:block;">
+          <img src="data:image/png;base64,${TRIMBOX_DIAGRAM_B64}" alt="Короб, добірна планка, лиштва" style="width:200px; display:block;">`;
+      // Багато схем (3 і більше): примітки й іконки складаємо стовпчиком ліворуч, а схеми отримують усю решту ширини листа —
+      // так вони йдуть у 3–4 колонки і не розтягують нижній блок по висоті.
+      if(schemeGroups.length >= 3){
+        return `<div style="display:flex; align-items:flex-start; gap:16px; margin-top:10px;">
+        <div style="flex:0 0 340px; max-width:340px;">${noteBoxes}
+          <div class="spec-diagram" style="display:flex; flex-wrap:wrap; justify-content:flex-start; gap:16px; align-items:flex-start; margin-top:${notes.length?8:0}px;">${diagImgs}</div>
+        </div>
+        <div style="flex:1; min-width:0; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start;">${schemeCards}</div>
+      </div>`;
+      }
       return `<div style="display:flex; align-items:flex-start; gap:16px; margin-top:10px;">
         <div style="flex:0 0 34%; max-width:34%;">${noteBoxes}</div>
         <div style="flex:0 0 30%; max-width:30%; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start;">${schemeCards}</div>
         <div class="spec-diagram" style="flex:1; display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; margin-top:0;">
-          ${skipDiagram ? '' : `<img src="data:image/png;base64,${OPENING_DIAGRAM_B64}" alt="Тип відкривання" style="width:180px; display:block;">
-          <img src="data:image/png;base64,${TRIMBOX_DIAGRAM_B64}" alt="Короб, добірна планка, лиштва" style="width:200px; display:block;">`}
+          ${diagImgs}
         </div>
       </div>`;
     })()}
@@ -2897,6 +2919,8 @@ function specPctRate(en){
   (s.selectedExtras||[]).forEach(x=>{ if(x.unit==='percent') r += specNum(x.price)/100; });
   return r;
 }
+// Додаткові суми до оплати (грн): вводяться вручну на весь заказ, у друк і Excel потрапляють лише заповнені
+const SPEC_PAY_ROWS = [['payHandles','Ручки'],['payMount','Монтаж'],['payDelivery','Доставка']];
 function specPriceData(sp, which){
   const L = specGetLists(sp);
   const groups = [];
@@ -2908,7 +2932,12 @@ function specPriceData(sp, which){
   if(which!=='h') mk('WOOD', L.t);
   const total = groups.reduce((a,g)=> a + g.rows.reduce((b,r)=> b + r.block + r.opts, 0), 0);
   const rate = specNum(sp.rate!=null ? sp.rate : state.lastRate);
-  return {groups, total, mixed: groups.length>1, rate, sum: total*rate};
+  const extras = SPEC_PAY_ROWS.map(([key,label])=>{
+    const raw = sp[key]==null ? '' : String(sp[key]);
+    return {key, label, raw, filled: raw.trim()!=='', val: specNum(raw)};
+  });
+  const sum = total*rate;
+  return {groups, total, mixed: groups.length>1, rate, sum, extras, anyExtra: extras.some(x=>x.filled), grand: sum + extras.reduce((a,x)=>a+x.val,0)};
 }
 // Таблиця цін: № · Оздоблення (прочерк) · Ціна за блок (базова ціна) · Ціна опцій (усі надбавки) · Разом.
 // Ціни фіксуються в специфікації на момент додавання дверей; їх можна поправити вручну (особливо для ручних дверей).
@@ -2929,8 +2958,12 @@ function renderSpecPriceBlock(sp, which){
       ${rows}
       <tr><td colspan="4" class="pr-y pr-lbl">Разом</td><td>${specFmt(d.total)}</td></tr>
       <tr><td colspan="4" class="pr-y pr-lbl">Коефіцієнт</td><td><input value="${esc(sp.rate!=null?sp.rate:state.lastRate)}" data-ratefield="1" inputmode="decimal"></td></tr>
+      ${d.extras.map(x=>`<tr class="${x.filled?'':'pr-empty'}"><td colspan="4" class="pr-t pr-lbl">${x.label}, грн</td><td class="pr-t"><input value="${esc(x.raw)}" data-payfield="${x.key}" inputmode="decimal" placeholder="грн"></td></tr>`).join('')}
     </table>
-    <div class="pr-sum"><span>Сума</span> <b>${specFmt(d.sum)}</b></div>
+    <div class="pr-sum">
+      <div><span>Сума за двері:</span> <b>${specFmt(d.sum)}</b></div>
+      <div class="${d.anyExtra?'':'pr-empty'}" style="margin-top:10px;"><span>Всього до сплати:</span> <b>${specFmt(d.grand)}</b></div>
+    </div>
   </div>`;
 }
 // Ті самі два блоки для Excel (звичайні таблиці з colspan)
@@ -2954,7 +2987,9 @@ function specExcelBlocks(sp, which, totalCols){
     ${rows}
     <tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="${Y}">Разом</td><td colspan="2">${specFmt(d.total)}</td></tr>
     <tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="${Y}">Коефіцієнт</td><td colspan="2">${esc(sp.rate!=null?sp.rate:state.lastRate)}</td></tr>
-    <tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="${Y}">Сума</td><td colspan="2">${specFmt(d.sum)}</td></tr>
+    <tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="${Y}">Сума за двері</td><td colspan="2">${specFmt(d.sum)}</td></tr>
+    ${d.extras.filter(x=>x.filled).map(x=>`<tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="background:#6FE0D3;">${x.label}, грн</td><td colspan="2" style="background:#6FE0D3;">${specFmt(x.val)}</td></tr>`).join('')}
+    ${d.anyExtra ? `<tr style="${F} ${FS} ${B} ${C}"><td colspan="6" style="${Y}">Всього до сплати</td><td colspan="2">${specFmt(d.grand)}</td></tr>` : ''}
   </table>`;
   return termsHtml + priceHtml;
 }
@@ -2981,7 +3016,7 @@ function renderSpecTermsBlock(sp, which){
 }
 /* Основні листи специфікації. perPage — скільки дверей на листі, scale — масштаб вмісту листа (zoom).
    Для підгонки під N сторінок (режим «Клієнт») обидва значення підбирає specComputeFit. */
-function specMainSheetsHtml(sp, perPage, scale){
+function specMainSheetsHtml(sp, perPage, scale, notLast){
   const zoomOf = idx=>{ const sc = Array.isArray(scale) ? (scale[idx]||1) : (scale||1); return sc<1 ? ` style="zoom:${sc};"` : ''; };
   const isMixed = sp.kind==='mixed';
   const hiddenPages = isMixed ? buildNumberedPages(sp.entries, perPage) : [];
@@ -2997,7 +3032,7 @@ function specMainSheetsHtml(sp, perPage, scale){
 
   const sheetsHtml = isMixed
     ? Array.from({length:sheetCount}, (_,idx)=>`
-    <div class="spec-sheet${idx===sheetCount-1?' has-terms':''}"><div class="spec-fit"${zoomOf(idx)}>
+    <div class="spec-sheet${idx===sheetCount-1 && !notLast?' has-terms':''}"><div class="spec-fit"${zoomOf(idx)}>
       <div class="spec-head">
         <table class="spec-headinfo"><tr>
           <td><b>Замовлення</b><br><span class="mono" style="font-size:16px;">${esc(sp.number)}</span></td>
@@ -3012,10 +3047,10 @@ function specMainSheetsHtml(sp, perPage, scale){
       <div class="spec-diagram" style="display:flex; gap:16px; align-items:flex-start;">
         <img src="data:image/png;base64,${OPENING_DIAGRAM_B64}" alt="Тип відкривання" style="width:180px; display:block;">
       </div>`}
-      ${idx===sheetCount-1 ? renderSpecTermsBlock(sp) : ''}
+      ${idx===sheetCount-1 && !notLast ? renderSpecTermsBlock(sp) : ''}
     </div></div>`).join('')
     : pageNums.map((pn,idx)=>`
-    <div class="spec-sheet${idx===pageNums.length-1 && sp.kind!=='cutting'?' has-terms':''}"><div class="spec-fit"${zoomOf(idx)}>
+    <div class="spec-sheet${idx===pageNums.length-1 && sp.kind!=='cutting' && !notLast?' has-terms':''}"><div class="spec-fit"${zoomOf(idx)}>
       <div class="spec-head">
         <table class="spec-headinfo"><tr>
           <td><b>Замовлення</b><br><span class="mono" style="font-size:16px;">${esc(sp.number)}</span></td>
@@ -3026,7 +3061,7 @@ function specMainSheetsHtml(sp, perPage, scale){
         <div style="text-align:center; font-size:11px; margin-top:2px;">Термін ${esc(sp.productionDays)} днів</div>
       </div>
       ${sp.kind==='trim' ? renderTrimSpecPageTable(sp, pn, pages[pn]) : sp.kind==='cutting' ? renderCuttingSpecPageTable(sp, pn, pages[pn]) : renderSpecPageTable(sp, pn, pages[pn])}
-      ${idx===pageNums.length-1 && sp.kind!=='cutting' ? renderSpecTermsBlock(sp) : ''}
+      ${idx===pageNums.length-1 && sp.kind!=='cutting' && !notLast ? renderSpecTermsBlock(sp) : ''}
     </div></div>`).join('');
   return sheetsHtml;
 }
@@ -3081,13 +3116,66 @@ function specComputeFit(sp, N){
   }finally{ holder.remove(); }
   return {scale: sc, sizes, ok, pages: sc.length, min: Math.min(...sc), max: Math.max(...sc)};
 }
+/* Звичайний друк (без підгонки): на лист кладемо стільки дверей (до 10), скільки реально влізає по висоті разом із нижнім
+   блоком (примітки, схеми фрезерування, іконки, а на останньому — ще й умови, ціни, QR). Інакше нижній блок виходить за
+   межі листа й накладається на наступний. Міряємо у прихованому контейнері з геометрією друку, масштаб завжди 100%. */
+const specAutoCache = {};
+function specAutoFit(sp){
+  const isMixed = sp.kind==='mixed';
+  const doorsOf = arr => (arr||[]).filter(e=>e.type==='door');
+  const D = Math.max(doorsOf(sp.entries).length, isMixed ? doorsOf(sp.trimEntries).length : 0);
+  const base = {scale:1, ok:true, pages:0, min:1, max:1};
+  if(D<=0) return {...base, sizes:10};
+  const key = state.specMode+'|'+sp.kind+'|'+JSON.stringify([sp.entries, sp.trimEntries, sp.payHandles, sp.payMount, sp.payDelivery]);
+  if(specAutoCache[sp.id] && specAutoCache[sp.id].key===key) return specAutoCache[sp.id].fit;
+  const availPx = (194/25.4)*96*0.96;
+  const holder = document.createElement('div');
+  holder.className = 'spec-measure';
+  holder.style.cssText = 'position:absolute; left:-10000px; top:0; width:281mm; visibility:hidden; pointer-events:none;';
+  document.body.appendChild(holder);
+  const slice = (arr, st, k)=>{
+    const doors = doorsOf(arr);
+    const lastHere = (st < doors.length && st+k >= doors.length) || (doors.length===0 && st===0);
+    return [...doors.slice(st, st+k), ...(lastHere ? (arr||[]).filter(e=>e.type==='note') : [])];
+  };
+  const fits = (st, k)=>{
+    const isLast = st+k >= D;
+    const sl = {...sp, entries: slice(sp.entries, st, k), trimEntries: isMixed ? slice(sp.trimEntries, st, k) : sp.trimEntries,
+                _colsFrom: sp.trimEntries || sp.entries || []};
+    holder.innerHTML = specMainSheetsHtml(sl, [k], 1, !isLast);
+    holder.querySelectorAll('textarea').forEach(ta=>{
+      if(ta.dataset.noteTa){
+        ta.style.minHeight='0'; ta.style.height='0'; const need = ta.scrollHeight; ta.style.height=''; ta.style.minHeight = need+'px';
+        const bx = ta.closest('[data-note-box]'); if(bx) bx.style.minHeight = (need+14)+'px';
+      } else { ta.style.height='auto'; ta.style.height = ta.scrollHeight+'px'; }
+    });
+    const f = holder.querySelector('.spec-fit');
+    return !f || f.getBoundingClientRect().height <= availPx;
+  };
+  const sizes = [];
+  try{
+    let st = 0;
+    while(st < D){
+      const kMax = Math.min(D-st, 10);
+      let k = kMax;
+      if(!fits(st, kMax)){
+        let lo = 1, hi = kMax-1; k = 1;
+        while(lo <= hi){ const mid = Math.floor((lo+hi)/2); if(fits(st, mid)){ k = mid; lo = mid+1; } else hi = mid-1; }
+      }
+      sizes.push(k); st += k;
+    }
+  }finally{ holder.remove(); }
+  const fit = {...base, sizes, pages:sizes.length};
+  specAutoCache[sp.id] = {key, fit};
+  return fit;
+}
 function renderSpecView(id){
   const sp = state.specifications.find(x=>x.id===id);
   if(!sp) return renderSpecsList();
   if(sp.rate==null){ sp.rate = state.lastRate; persistSpec(sp); }
 
   const fitN = state.specMode!=='client' ? 0 : (sp.fitPages===0 ? 0 : (Number(sp.fitPages)>0 ? Math.round(Number(sp.fitPages)) : 1)); // за замовчуванням 1 сторінка; 0 = «Авто»
-  const fit = fitN ? specComputeFit(sp, fitN) : {sizes:10, scale:1, ok:true, pages:0, min:1, max:1};
+  const fit = fitN ? specComputeFit(sp, fitN) : specAutoFit(sp);
   const sheetsHtml = specMainSheetsHtml(sp, fit.sizes, fit.scale);
 
   // Розкрій — та сама специфікація по цьому ж замовленню, просто для іншого майстра. Друкується
@@ -3196,7 +3284,6 @@ function attachHandlers(){
       f.rowId = (kind==='trim' || !s || !s.rows.length) ? '' : s.rows[0].id;
       f.hingeType=''; f.hingeQty=''; f.faceFinish=''; f.backFinish='';
       if(kind==='hidden' && s){ f.opening = s.allowInsideOpening && !s.allowNormalOpening ? 'inside' : (s.allowNormalOpening ? 'normal' : 'inside'); }
-      if(kind==='trim' && s && s.allowNormalOpening!=null){ f.opening = s.allowInsideOpening && !s.allowNormalOpening ? 'inside' : (s.allowNormalOpening ? 'self' : 'inside'); }
       render();
     };
     const elRow = document.getElementById(prefix+'_row');
@@ -3684,6 +3771,11 @@ function attachHandlers(){
     let t = null;
     if(window.ResizeObserver) new ResizeObserver(()=>{ clearTimeout(t); t = setTimeout(()=>{ const sp = curSpec(); if(sp && Math.round(el.offsetWidth)!==((sp.qr||{}).w||130)) save(); }, 500); }).observe(el);
   });
+  document.querySelectorAll('[data-payfield]').forEach(inp=> inp.onchange = async ()=>{
+    const sp = curSpec(); if(!sp) return;
+    sp[inp.dataset.payfield] = inp.value.trim();
+    await persistSpec(sp); render();
+  });
   document.querySelectorAll('[data-ratefield]').forEach(inp=> inp.onchange = async ()=>{
     const sp = curSpec(); if(!sp) return;
     sp.rate = inp.value; state.lastRate = inp.value; // останнє введене значення підтягується в нові специфікації
@@ -3834,8 +3926,7 @@ function exportTrimSpecXls(specId, entriesOverride, filenameSuffix){
     const [modelLine, collectionLine] = (e.name||'').split('\n'); // "WOOD 02" на верхньому рядку, колекція ("40"/"50") — на нижньому, як у вашому зразку
     const restVals = [bh,bw,ph,pw,e.dobirnaPlanka,e.lyshtva,e.finish,e.decor,e.opening,e.hinge,e.hingeQty,e.handle,e.wc,e.lockMech,e.lockColor,e.sealColor,e.hingeColor,e.profileColor];
     const dimCols = new Set([0,1,2,3]);
-    const decorIdx = 7;
-    const restCells = restVals.map((v,i)=>`<td rowspan="2" style="${WRAP} ${FS}${dimCols.has(i)?' width:70px;':''}">${i===decorIdx ? esc(v).split(' ').join('<br>') : esc(v).replace(/\n/g,'<br>')}</td>`).join('');
+    const restCells = restVals.map((v,i)=>`<td rowspan="2" style="${WRAP} ${FS}${dimCols.has(i)?' width:70px;':''}">${esc(v).replace(/\n/g,'<br>')}</td>`).join('');
     return `<tr style="font-weight:bold; ${F} ${FS} ${CTR}"><td rowspan="2" style="${FS}">${n}</td><td style="${WRAP} ${FS}">${esc(modelLine||'')}</td>${restCells}<td rowspan="2" style="${FS}">${n}</td></tr>
     <tr style="font-weight:bold; ${F} ${FS} ${CTR}"><td style="${WRAP} ${FS}">${esc(collectionLine||'')}</td></tr>`;
   }).join('');
