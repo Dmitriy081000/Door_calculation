@@ -915,7 +915,7 @@ const WOOD_SCHEME_RECIPES = {
     annotate(d,W,H){ return [vLead(W*0.5, H-d.h1, H-70, d.h1, 1)]; }
   },
   wood02: {
-    handleY:900,
+    handleY:950,
     dims: [{key:'h1', label:'Нижня лінія від низу', def:775}, {key:'h2', label:'Верхня лінія від низу', def:1025}],
     draw(d,W,H){ const y1=H-d.h1, y2=H-d.h2; return [{t:'line',x1:0,y1:y1,x2:W,y2:y1},{t:'line',x1:0,y1:y2,x2:W,y2:y2}]; },
     annotate(d,W,H){ return [vLead(W*0.32,H-d.h1,H-70,d.h1,1), vLead(W*0.62,H-d.h2,H-70,d.h2,1)]; }
@@ -927,31 +927,39 @@ const WOOD_SCHEME_RECIPES = {
     annotate(d,W,H){ return [hLead(220,0,235,d.d1,1), hLead(220,W,555,d.d2,-1)]; }
   },
   wood04: {
-    handleY:1000,
+    handleY:950,
     dims: [
       {key:'hOff1', label:'Верхня та ближня нижня лінія від завіс', def:130},
-      {key:'hOff2', label:'Дальня нижня лінія від завіс', def:260},
+      {key:'gapLines', label:'Відстань між нижніми лініями', def:130},
       {key:'topGap', label:'Відступ верхньої лінії від верху', def:70},
-      {key:'topBotRef', label:'Відступ низу верхньої лінії від низу дверей', def:1020},
+      {key:'hTop', label:'Висота верхньої лінії', def:(W,H,d)=>H-1020-d.topGap}, // за замовчуванням низ верхньої лінії — 1020 мм від низу дверей
       {key:'botOffset', label:'Відступ нижніх ліній від низу', def:70},
       {key:'h1', label:'Висота ближньої (до завіс) нижньої лінії', def:650},
       {key:'h2', label:'Висота дальньої нижньої лінії', def:350}
     ],
+    // Старі збережені значення (hOff2 — дальня лінія від завіс, topBotRef — низ верхньої лінії від низу дверей) переносимо в нові поля
+    migrateOverrides(o,W,H){
+      if(!o) return o;
+      const r={...o}, has=k=>r[k]!=null && r[k]!=='';
+      if(!has('gapLines') && has('hOff2')) r.gapLines = parseFloat(r.hOff2) - (has('hOff1') ? parseFloat(r.hOff1) : 130);
+      if(!has('hTop') && has('topBotRef')) r.hTop = H - parseFloat(r.topBotRef) - (has('topGap') ? parseFloat(r.topGap) : 70);
+      return r;
+    },
     draw(d,W,H){
-      const xNear=W-d.hOff1, xFar=W-d.hOff2;
+      const xNear=W-d.hOff1, xFar=W-d.hOff1-d.gapLines;
       return [
-        {t:'line',x1:xNear,y1:d.topGap,x2:xNear,y2:H-d.topBotRef},
+        {t:'line',x1:xNear,y1:d.topGap,x2:xNear,y2:d.topGap+d.hTop},
         {t:'line',x1:xNear,y1:H-d.botOffset-d.h1,x2:xNear,y2:H-d.botOffset},
         {t:'line',x1:xFar,y1:H-d.botOffset-d.h2,x2:xFar,y2:H-d.botOffset}
       ];
     },
     annotate(d,W,H){
-      const xNear=W-d.hOff1, xFar=W-d.hOff2;
+      const xNear=W-d.hOff1, xFar=W-d.hOff1-d.gapLines;
       return [
         hLead(90,W,xNear,d.hOff1,-1),
-        hLead(H-d.botOffset-d.h2-90,W,xFar,d.hOff2,-1),
+        hLead(H-d.botOffset-d.h2-90,xNear,xFar,d.gapLines,-1),
         vLead(xNear-60,0,d.topGap+140,d.topGap,-1),
-        vLead(xNear-70,H,H-d.topBotRef,d.topBotRef,-1),
+        vLead(xNear-70,d.topGap,d.topGap+d.hTop,d.hTop,-1),
         vLead(xFar+55,H,H-d.botOffset,d.botOffset,1),
         vLead(xNear+55,H-d.botOffset,H-d.botOffset-d.h1,d.h1,1),
         vLead(xFar-55,H-d.botOffset,H-d.botOffset-d.h2,d.h2,-1)
@@ -959,7 +967,7 @@ const WOOD_SCHEME_RECIPES = {
     }
   },
   wood05: {
-    handleY:1000,
+    handleY:950,
     dims: [{key:'d1', label:'1-ша лінія від правого краю', def:135}, {key:'d2', label:'2-га лінія від правого краю', def:185}, {key:'d3', label:'3-тя лінія від правого краю', def:235}, {key:'d4', label:'4-та лінія від правого краю', def:285}],
     draw(d,W,H){ return ['d1','d2','d3','d4'].map(k=>{ const x=W-d[k]; return {t:'line',x1:x,y1:0,x2:x,y2:H}; }); },
     annotate(d,W,H){ return ['d1','d2','d3','d4'].map((k,i)=> hLead(H*0.2*(i+1), W, W-d[k], d[k], -1)); } // 4 розміри рознесені по всій висоті полотна
@@ -989,7 +997,7 @@ const WOOD_SCHEME_RECIPES = {
     }
   },
   wood08: {
-    handleY:1000,
+    handleY:950,
     dims: [{key:'top', label:'Висота верхньої зони', def:500}, {key:'bot', label:'Висота нижньої зони', def:500}, {key:'d1', label:'Вертикальна лінія від лівого краю', def:200}],
     draw(d,W,H){
       return [
@@ -1001,7 +1009,7 @@ const WOOD_SCHEME_RECIPES = {
     annotate(d,W,H){ return [vLead(W*0.65,0,d.top-30,d.top,1), vLead(W*0.65,H-d.bot+30,H-30,d.bot,1), hLead(H*0.5,0,d.d1,d.d1,1)]; }
   },
   wood09: {
-    handleY:1000,
+    handleY:950,
     // 3 окремі фігури, що перетинаються (за DXF-розбором): Фігура 3 (сторона ручки, x=0) —
     // горизонталь A + вертикаль B (дзеркально згори/знизу); Фігура 1/2 (сторона завіс, x=W) —
     // вертикаль C + горизонталь D до краю завіс (та сама пара згори і знизу). У місцях перетину
@@ -1038,7 +1046,7 @@ const WOOD_SCHEME_RECIPES = {
     }
   },
   wood010: {
-    handleY:900,
+    handleY:950,
     // h1 і h2 відраховуються від нижнього краю двері вгору. Пучок h1 (верхній) — 3 лінії йдуть
     // від позначки h1 вниз (h1, h1-gap, h1-2*gap). Пучок h2 (нижній) — позначка h2 це НИЖНЯ лінія
     // пучка, інші 2 лінії йдуть від неї вгору (h2, h2+gap, h2+2*gap).
@@ -1058,7 +1066,7 @@ const WOOD_SCHEME_RECIPES = {
     annotate(d,W,H){ return [vLead(W*0.25,H-d.h1,H-70,d.h1,1), vLead(W*0.6,H-d.h2,H-70,d.h2,1), label(W*0.16,H-d.h1+d.gap,d.gap,26)]; }
   },
   wood011: {
-    handleY:1000,
+    handleY:950,
     dims: [{key:'d1', label:'1-ша лінія від правого краю', def:70}, {key:'o1', label:'Відступ 1-ї лінії згори/знизу', def:104},
             {key:'d2', label:'2-га лінія від правого краю', def:120}, {key:'o2', label:'Відступ 2-ї лінії', def:154},
             {key:'d3', label:'3-тя лінія від правого краю', def:170}, {key:'o3', label:'Відступ 3-ї лінії', def:204},
@@ -1075,53 +1083,54 @@ const WOOD_SCHEME_RECIPES = {
   },
   // --- Группа "зі склом" (WOOD 11-18) та "Інше" (WOOD 21/22, 30) — вставка скла показана штриховкою ---
   wood11: {
-    handleY:1000,
+    handleY:950,
     dims: [{key:'h1', label:'Висота смуги скла від низу', def:940}, {key:'thick', label:'Товщина смуги', def:40}],
     draw(d,W,H){ return [{t:'rect',x:0,y:H-d.h1-d.thick,w:W,h:d.thick,glass:true}]; },
     annotate(d,W,H){ return [vLead(W*0.5, H-d.h1, H-70, d.h1, 1), hLead(H-d.h1-d.thick/2, W, W*0.65, d.thick, -1, 36)]; }
   },
   wood12: {
-    handleY: 940,
-    dims: [{key:'g1', label:'Відступ згори до 1-ї смуги', def:455}, {key:'g2', label:'До 2-ї смуги', def:465}, {key:'g3', label:'До 3-ї смуги', def:515}, {key:'g4', label:'Від 3-ї смуги до низу', def:555}, {key:'thick', label:'Товщина смуг', def:40}],
+    handleY:950,
+    // Центральна вставка — на висоті ручки (центр ≈ 950 мм від низу). Нижче неї — дві рівні відстані (за замовчуванням 453),
+    // вище — дві рівні відстані, що рахуються від висоти дверей: (висота − 2·нижня відстань − 3·товщина)/2 (для 2050 це 527).
+    dims: [
+      {key:'gapLow', label:'Відстань між нижніми вставками (від центральної до нижньої і від нижньої до низу)', def:453},
+      {key:'thk', label:'Товщина вставок', def:30}
+    ],
     draw(d,W,H){
-      const y1=d.g1, y2=d.g1+d.g2, y3=d.g1+d.g2+d.g3;
-      return [
-        {t:'rect',x:0,y:y1,w:W,h:d.thick,glass:true},
-        {t:'rect',x:0,y:y2,w:W,h:d.thick,glass:true},
-        {t:'rect',x:0,y:y3,w:W,h:d.thick,glass:true}
-      ];
+      const a=(H-2*d.gapLow-3*d.thk)/2, y1=a, yC=2*a+d.thk, y3=yC+d.thk+d.gapLow;
+      return [y1,yC,y3].map(y=>({t:'rect',x:0,y:y,w:W,h:d.thk,glass:true}));
     },
     annotate(d,W,H){
-      const y1=d.g1, y2=d.g1+d.g2, y3=d.g1+d.g2+d.g3;
+      const a=(H-2*d.gapLow-3*d.thk)/2, y1=a, yC=2*a+d.thk, y3=yC+d.thk+d.gapLow;
       return [
-        vLead(W*0.75,0,y1-15,d.g1,1),
-        vLead(W*0.75,y1+d.thick,y2-15,d.g2,1),
-        vLead(W*0.75,y2+d.thick,y3-15,d.g3,1),
-        vLead(W*0.3,y3+d.thick,H-40,d.g4,1),
-        hLead(y1+d.thick/2,W,W*0.6,d.thick,-1,32)
+        vLead(W*0.75,0,y1-15,a,1),
+        vLead(W*0.75,y1+d.thk,yC-15,a,1),
+        vLead(W*0.75,yC+d.thk,y3-15,d.gapLow,1),
+        vLead(W*0.3,y3+d.thk,H-40,d.gapLow,1),
+        hLead(y1+d.thk/2,W,W*0.6,d.thk,-1,32)
       ];
     }
   },
   wood13: {
-    handleY:1000,
-    dims: [{key:'h1', label:'Відступ смуги від низу', def:727}, {key:'thick', label:'Товщина смуги', def:101}],
+    handleY:950,
+    dims: [{key:'h1', label:'Відступ смуги від низу', def:727}, {key:'thick', label:'Товщина смуги', def:350}],
     draw(d,W,H){ return [{t:'rect',x:0,y:H-d.h1-d.thick,w:W,h:d.thick,glass:true}]; },
     annotate(d,W,H){ return [vLead(W*0.5, H-d.h1, H-70, d.h1, 1), hLead(H-d.h1-d.thick/2, W, W*0.65, d.thick, -1, 32)]; }
   },
   wood14: {
-    handleY:1000,
+    handleY:950,
     dims: [{key:'d1', label:'Відступ смуги від лівого краю', def:130}, {key:'width', label:'Ширина смуги', def:70}],
     draw(d,W,H){ return [{t:'rect',x:d.d1,y:0,w:d.width,h:H,glass:true}]; },
     annotate(d,W,H){ return [hLead(H-60,0,d.d1,d.d1,1), hLead(90,d.d1,d.d1+d.width,d.width,1,36)]; }
   },
   wood15: {
-    handleY:1000,
-    dims: [{key:'d1', label:'Відступ смуги від лівого краю', def:200}, {key:'width', label:'Ширина смуги', def:110}],
+    handleY:950,
+    dims: [{key:'d1', label:'Відступ смуги від лівого краю', def:200}, {key:'width', label:'Ширина смуги', def:200}],
     draw(d,W,H){ return [{t:'rect',x:d.d1,y:0,w:d.width,h:H,glass:true}]; },
     annotate(d,W,H){ return [hLead(H-60,0,d.d1,d.d1,1), hLead(90,d.d1,d.d1+d.width,d.width,1,36)]; }
   },
   wood16: {
-    handleY:1000,
+    handleY:950,
     dims: [{key:'hLower', label:'Нижня смуга від низу', def:650}, {key:'thick', label:'Товщина смуг', def:150}, {key:'gap', label:'Проміжок до верхньої смуги (від верху нижньої)', def:400}],
     draw(d,W,H){
       const yLowerTop = H-d.hLower-d.thick;
@@ -1143,13 +1152,13 @@ const WOOD_SCHEME_RECIPES = {
     }
   },
   wood17: {
-    handleY:1000,
+    handleY:950,
     dims: [{key:'d1', label:'1-ша смуга від лівого краю', def:150}, {key:'d2', label:'2-га смуга від правого краю', def:150}, {key:'width', label:'Ширина кожної смуги', def:50}],
     draw(d,W,H){ return [{t:'rect',x:d.d1,y:0,w:d.width,h:H,glass:true},{t:'rect',x:W-d.d2-d.width,y:0,w:d.width,h:H,glass:true}]; },
     annotate(d,W,H){ return [hLead(H-60,0,d.d1,d.d1,1), hLead(H-120,W,W-d.d2,d.d2,-1), hLead(90,d.d1,d.d1+d.width,d.width,1,36)]; }
   },
   wood18: {
-    handleY:830,
+    handleY:950,
     dims: [{key:'h1', label:'Нижня смуга від низу', def:750}, {key:'thick', label:'Товщина кожної смуги', def:50}, {key:'gap', label:'Проміжок між смугами (склами)', def:200}],
     draw(d,W,H){
       const y1=H-d.h1-d.thick, y2=y1-d.gap-d.thick;
@@ -1180,6 +1189,17 @@ const WOOD_SCHEME_RECIPES = {
         {t:'rect',x:smX+in3,y:smY+in3,w:smW-2*in3,h:d.smallH-2*in3,glass:true}
       ];
     },
+    annotate2(d,W,H){
+      const I=d.frameThick, bi=d.bottomInset, smY=H-bi-d.smallH, bigH=smY-d.midGap-I, s2=d.step2, s3=d.step3, xl=W-55;
+      const ys=[0,I,I+bigH,smY,H-bi,H], yA=300, yB=yA+190, yC=yB+190;
+      // Кожен розмір — на своїй лінії і на своїй висоті, число впритул до неї (без вказівників, що сходяться в одну точку)
+      return [
+        xdimV(xl, ys.map((y,i)=>({y, fromX:(i===0||i===5)?null:W-I})), {labels:ys.slice(0,-1).map((y,i)=>({x:xl-22,y:(ys[i]+ys[i+1])/2,a:'end'}))}),
+        xdimH(yA, [{x:0},{x:I}],            {labels:[{x:I+24,y:yA,a:'start'}]}),                      // 110 від краю
+        xdimH(yB, [{x:I},{x:I+s2}],         {over:36, labels:[{x:I+s2+50,y:yB,a:'start'}]}),          // 40 — 2-га ступінь
+        xdimH(yC, [{x:I+s2},{x:I+s2+s3}],   {over:36, labels:[{x:I+s2+s3+50,y:yC,a:'start'}]})        // 25 — 3-тя ступінь
+      ];
+    },
     annotate(d,W,H,fs){
       const inset = d.frameThick, bi = d.bottomInset;
       const smY=H-bi-d.smallH;
@@ -1200,7 +1220,7 @@ const WOOD_SCHEME_RECIPES = {
     }
   },
   wood30: {
-    handleY:1000,
+    handleY:950,
     // Лише ЗОВНІШНЯ вертикальна лінія (margin=120мм від краю) іде на всю висоту полотна наскрізь і
     // виступає за рейку зверху/знизу. Внутрішня вертикальна лінія (margin+gap=140мм) звичайна — зупиняється
     // на рейці, як і горизонтальні рейки (йдуть тільки між зовнішніми вертикальними лініями).
@@ -1221,12 +1241,204 @@ const WOOD_SCHEME_RECIPES = {
         {t:'rect', x:inner, y:inner, w:W-2*inner, h:H-2*inner, glass:true, noStroke:true}
       ];
     },
+    annotate2(d,W,H){
+      const m=d.margin, g=d.gap, inn=m+g, y1=H*0.22, y2=y1+190, cx=W/2;
+      // Кожен розмір показано один раз; решта сторін симетричні (низ — як верх, право — як ліво)
+      return [
+        xdimH(y1, [{x:0},{x:m}],   {labels:[{x:m+24,y:y1,a:'start'}]}),                 // відступ від краю: 120
+        xdimH(y2, [{x:m},{x:inn}], {over:36, labels:[{x:inn+50,y:y2,a:'start'}]}),      // відстань до другої лінії: 20
+        xdimV(cx, [{y:0},{y:m}],   {labels:[{x:cx+26,y:m/2,a:'start'}]})                // зверху те саме 120
+      ];
+    },
     annotate(d,W,H,fs){
       // два розміри на різній висоті, щоб цифри 120 і 20 не накладались
       return [hLead(H-250,0,d.margin,d.margin,1), hLead(H-650,d.margin,d.margin+d.gap,d.gap,1)];
     }
   }
 };
+// Товщина лінії (= ширина канавки фрезерування), мм: для моделей WOOD 01–011, стандарт 10 мм, можна змінити в «Задати розміри»
+['wood01','wood02','wood03','wood04','wood05','wood07','wood08','wood09','wood010','wood011'].forEach(k=>{
+  WOOD_SCHEME_RECIPES[k].dims.push({key:'lw', label:'Товщина лінії (ширина канавки)', def:10});
+});
+// Розміри всередині полотна (нова схема) — WOOD 01, 02, 03
+WOOD_SCHEME_RECIPES.wood01.annotate2 = function(d,W,H){
+  const x=W*0.6;
+  return [ xdimV(x, [{y:H-d.h1},{y:H}], {labels:[{x:x+26,y:H-d.h1/2,a:'start'}]}) ];
+};
+WOOD_SCHEME_RECIPES.wood02.annotate2 = function(d,W,H){
+  const x1=W*0.2, x2=W*0.55;
+  return [
+    xdimV(x1, [{y:H-d.h1},{y:H}], {labels:[{x:x1+26,y:H-d.h1/2,a:'start'}]}),
+    xdimV(x2, [{y:H-d.h2},{y:H}], {labels:[{x:x2+26,y:H-d.h2/2,a:'start'}]})
+  ];
+};
+WOOD_SCHEME_RECIPES.wood03.annotate2 = function(d,W,H){
+  const y1=H*0.3, y2=H*0.3+190, out=[];
+  out.push(xdimH(y1, [{x:0},{x:d.d1}], {labels:[{x:d.d1+24,y:y1,a:'start'}]}));
+  // права лінія — лише якщо відступ відрізняється від лівого (інакше симетрично)
+  if(Math.round(d.d2)!==Math.round(d.d1)) out.push(xdimH(y2, [{x:W-d.d2},{x:W}], {labels:[{x:W-d.d2-24,y:y2,a:'end'}]}));
+  return out;
+};
+// Розмір «товщина лінії» — звичайний розмір на полотні впоперек однієї канавки (між її двома паралельними лініями)
+function lwAcrossH(xLine, yC, lw, side){ // горизонтальна канавка (y=yC): вертикальний розмір на x=xLine; side=-1 — число ліворуч
+  const a = side<0 ? 'end' : 'start';
+  return xdimV(xLine, [{y:yC-lw/2},{y:yC+lw/2}], {over:30, labels:[{x:xLine+side*30, y:yC-90, a}]});
+}
+function lwAcrossV(xC, yLine, lw, side){ // вертикальна канавка (x=xC): горизонтальний розмір на y=yLine; side=-1 — число ліворуч
+  const a = side<0 ? 'end' : 'start';
+  return xdimH(yLine, [{x:xC-lw/2},{x:xC+lw/2}], {over:30, labels:[{x:xC+side*(lw/2+30+14), y:yLine, a}]});
+}
+Object.assign(WOOD_SCHEME_RECIPES.wood01, { lwdim(d,W,H){ return [ lwAcrossH(W*0.25, H-d.h1, d.lw, 1) ]; } });
+Object.assign(WOOD_SCHEME_RECIPES.wood02, { lwdim(d,W,H){ return [ lwAcrossH(W*0.8, H-d.h2, d.lw, -1) ]; } });
+Object.assign(WOOD_SCHEME_RECIPES.wood03, { lwdim(d,W,H){ return [ lwAcrossV(d.d1, H*0.7, d.lw, 1) ]; } });
+// WOOD 04 і WOOD 05 — нова схема розмірів усередині полотна (WOOD 04: менший не жирний шрифт і тонші лінії)
+WOOD_SCHEME_RECIPES.wood04.vbPadBottom = 14;
+const WOOD04_DIM_STYLE = {fs:100, thin:0.6, light:false};
+const wood04Sty = dm=>{ dm.o = Object.assign({}, WOOD04_DIM_STYLE, dm.o); return dm; };
+Object.assign(WOOD_SCHEME_RECIPES.wood04, {
+  lwdim(d,W,H){ return [ wood04Sty(lwAcrossV(W-d.hOff1, 500, d.lw, -1)) ]; },
+  annotate2(d,W,H){
+    const xN=W-d.hOff1, xF=W-d.hOff1-d.gapLines, yE=H-d.botOffset, yT=d.topGap+d.hTop, y2=H-57;
+    return [
+      xdimH(300, [{x:xN},{x:W}], {labels:[{x:xN-30,y:300,a:'end'}]}),                          // відступ від краю (завіс) до ближньої лінії
+      // відступ верхньої лінії від верху + висота верхньої лінії (ланцюжок). Висота = (низ верхньої лінії від низу дверей → від верху) мінус відступ
+      xdimV(420, [{y:0},{y:d.topGap,fromX:xN},{y:yT,fromX:xN}], {labels:[{x:390,y:60,a:'end'},{x:390,y:(d.topGap+yT)/2,a:'end'}]}),
+      // висота ближньої нижньої лінії: розмірна лінія праворуч від канавки, число над її верхнім кінцем (по центру канавки)
+      xdimV(xN+57, [{y:yE-d.h1,fromX:xN},{y:yE,fromX:xN}], {noLeader:true, labels:[{x:xN-96,y:yE-d.h1-75,a:'start'}]}),
+      // висота дальньої нижньої лінії + відступ від низу (ланцюжок ліворуч від канавки); числа на «полицях», що впираються в розмірну лінію
+      xdimV(xF-70, [{y:yE-d.h2,fromX:xF},{y:yE,fromX:xF},{y:H}], {noLeader:true, labels:[
+        {x:xF-130,y:yE-d.h2+15,a:'end', shelf:{x1:xF-335,x2:xF-70,y:yE-d.h2+60}},
+        {x:xF-130,y:yE-6,a:'end', shelf:{x1:xF-335,x2:xF-70,y:yE+39}}
+      ]}),
+      xdimH(yE, [{x:xF},{x:xN}], {padw:4, labels:[{x:(xF+xN)/2-93,y:H-20,a:'start'}]})                 // відстань між нижніми лініями
+    ].map(wood04Sty);
+  }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood05, {
+  annotate2(d,W,H){
+    const xs=[d.d1,d.d2,d.d3,d.d4].map(v=>W-v), ys=[400,800,1250,1650], lx=xs[3]-50;
+    // 4 розміри від правого краю — кожен на своїй висоті, числа колонкою ліворуч від канавок
+    return xs.map((x,i)=> xdimH(ys[i], [{x:x},{x:W}], {extL:x-lx, labels:[{x:lx,y:ys[i],a:'end'}]}));
+  }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood05, { lwdim(d,W,H){ return [ lwAcrossV(W-d.d4, H*0.1, d.lw, -1) ]; } });
+// WOOD 07–011: нова схема розмірів усередині полотна (стиль як у WOOD 04: шрифт 100, жирний, тонкі лінії)
+Object.assign(WOOD_SCHEME_RECIPES.wood07, {
+  lwdim(d,W,H){ return [ wood04Sty(lwAcrossV(W-d.d1, 800, d.lw, -1)) ]; },
+  annotate2(d,W,H){
+    const xU=W-d.d1, yTop=H-d.h1, yBot=H-d.h2;
+    return [
+      xdimH(500, [{x:xU},{x:W}], {labels:[{x:xU-30,y:500,a:'end'}]}),                          // верхня вертикальна лінія від правого краю
+      xdimH(1700, [{x:0},{x:d.d2}], {labels:[{x:d.d2+30,y:1700,a:'start'}]}),                  // нижня вертикальна лінія від лівого краю
+      xdimV(740, [{y:yTop},{y:H}], {noLeader:true, labels:[{x:710,y:yTop+130,a:'end'}]}),       // верхня горизонтальна лінія від низу
+      xdimV(500, [{y:yBot},{y:H}], {noLeader:true, labels:[{x:530,y:1500,a:'start'}]})          // нижня горизонтальна лінія від низу
+    ].map(wood04Sty);
+  }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood08, {
+  lwdim(d,W,H){ return [ wood04Sty(lwAcrossV(d.d1, 800, d.lw, 1)) ]; },
+  annotate2(d,W,H){
+    const yT=d.top, yB=H-d.bot;
+    return [
+      xdimV(700, [{y:0},{y:yT}], {noLeader:true, labels:[{x:670,y:yT/2,a:'end'}]}),            // висота верхньої зони
+      xdimV(700, [{y:yB},{y:H}], {noLeader:true, labels:[{x:670,y:(yB+H)/2,a:'end'}]}),        // висота нижньої зони
+      xdimH(1000, [{x:0},{x:d.d1}], {labels:[{x:d.d1+30,y:1000,a:'start'}]})                    // вертикальна лінія від лівого краю
+    ].map(wood04Sty);
+  }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood09, {
+  lwdim(d,W,H){ return [ wood04Sty(lwAcrossV(d.lenA, H*0.5, d.lw, 1)) ]; },
+  annotate2(d,W,H){
+    const xC=W-d.horD;
+    return [
+      xdimV(250, [{y:0},{y:d.topA}], {noLeader:true, labels:[{x:220,y:d.topA/2,a:'end'}]}),     // A: відступ горизонталі від верху (знизу так само)
+      xdimH(900, [{x:0},{x:d.lenA}], {labels:[{x:d.lenA+30,y:900,a:'start'}]}),                  // A: довжина горизонталі від краю ручки (= положення вертикалі B)
+      xdimV(600, [{y:0},{y:d.vertC}], {noLeader:true, labels:[{x:570,y:d.vertC/2,a:'end'}]}),    // C: довжина вертикалі біля завіс
+      xdimH(1800, [{x:xC},{x:W}], {labels:[{x:xC-30,y:1800,a:'end'}]})                           // D: довжина горизонталі до краю завіс
+    ].map(wood04Sty);
+  }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood010, {
+  lwdim(d,W,H){ return [ wood04Sty(lwAcrossH(300, H-d.h2-2*d.gap, d.lw, 1)) ]; },
+  annotate2(d,W,H){
+    const yU=H-d.h2, yL=H-d.h1;
+    return [
+      xdimV(700, [{y:yU},{y:H}], {noLeader:true, labels:[{x:670,y:yU+130,a:'end'}]}),              // позначка верхнього пучка від низу
+      xdimV(400, [{y:yL},{y:H}], {noLeader:true, labels:[{x:430,y:1650,a:'start'}]}),              // позначка нижнього пучка від низу
+      xdimV(150, [{y:yL+d.gap},{y:yL+2*d.gap}], {labels:[{x:170,y:yL+d.gap*2+90,a:'start'}]})      // відстань між лініями в пучку
+    ].map(wood04Sty);
+  }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood011, {
+  lwdim(d,W,H){ return [ wood04Sty(lwAcrossV(W-d.d4, H*0.5, d.lw, -1)) ]; },
+  annotate2(d,W,H){
+    const xs=[d.d1,d.d2,d.d3,d.d4].map(v=>W-v), os=[d.o1,d.o2,d.o3,d.o4], ys=[500,900,1300,1700], lx=xs[3]-50, out=[];
+    // відступи від правого краю — як у WOOD 05: кожен на своїй висоті, числа колонкою ліворуч
+    xs.forEach((x,i)=> out.push(xdimH(ys[i], [{x:x},{x:W}], {extL:x-lx, labels:[{x:lx,y:ys[i],a:'end'}]})));
+    // відступи кінців ліній від верху/низу — «ординатний» розмір від верхнього краю: засічки на кінцях ліній, числа в ряд ліворуч
+    out.push(xdimV(500, [{y:0},{y:os[0],fromX:xs[0]},{y:os[1],fromX:xs[1]},{y:os[2],fromX:xs[2]},{y:os[3],fromX:xs[3]}],
+      {leaderAt:'end', texts:os.map(String), labels:os.map((v,i)=>({x:400,y:70+100*i,a:'end'}))}));
+    return out.map(wood04Sty);
+  }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood11, {
+  annotate2(d,W,H){ const yb=H-d.h1, yt=yb-d.thick; return [
+    xdimV(450,[{y:yb},{y:H}],{noLeader:true,labels:[{x:420,y:(yb+H)/2,a:'end'}]}),                 // відступ смуги від низу
+    xdimV(650,[{y:yt},{y:yb}],{labels:[{x:700,y:yt-100,a:'end'}]})                                  // товщина смуги (тонка — число з вказівником)
+  ].map(wood04Sty); }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood12, {
+  annotate2(d,W,H){
+    const t=d.thk, a=(H-2*d.gapLow-3*t)/2, y1=a, yC=2*a+t, y3=yC+t+d.gapLow;
+    const fmt=v=>String(Math.round(v*10)/10).replace('.',','); // верхня відстань може бути з .5 при непарній висоті
+    const seg=(ya,yb)=>xdimV(450,[{y:ya},{y:yb}],{noLeader:true,texts:[fmt(yb-ya)],labels:[{x:420,y:(ya+yb)/2,a:'end'}]});
+    return [
+      seg(0,y1),                                   // від верху до верхньої вставки
+      seg(y1+t,yC),                                // від верхньої до центральної
+      seg(yC+t,y3),                                // від центральної до нижньої
+      seg(y3+t,H),                                 // від нижньої до низу
+      xdimV(650,[{y:y1},{y:y1+t}],{labels:[{x:700,y:y1-100,a:'end'}]})   // товщина вставок
+    ].map(wood04Sty);
+  }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood13, {
+  annotate2(d,W,H){ const yb=H-d.h1, yt=yb-d.thick; return [
+    xdimV(450,[{y:yb},{y:H}],{noLeader:true,labels:[{x:420,y:(yb+H)/2,a:'end'}]}),
+    xdimV(650,[{y:yt},{y:yb}],{noLeader:true,labels:[{x:620,y:(yt+yb)/2,a:'end'}]})
+  ].map(wood04Sty); }
+});
+// WOOD 14: вузька смуга — число ширини справа від смуги, відступ від лівого краю нижче
+const woodStripLeft=function(d,W,H){ const x1=d.d1+d.width; return [
+  xdimH(1500,[{x:0},{x:d.d1}],{extR:(x1+30)-d.d1,labels:[{x:x1+30,y:1500,a:'start'}]}),
+  xdimH(600,[{x:d.d1},{x:x1}],{labels:[{x:x1+30,y:600,a:'start'}]})
+].map(wood04Sty); };
+Object.assign(WOOD_SCHEME_RECIPES.wood14, { annotate2:woodStripLeft });
+// WOOD 15: відступ 200 вміщається між краєм дверей і склом — число по центру над червоною лінією
+Object.assign(WOOD_SCHEME_RECIPES.wood15, {
+  annotate2(d,W,H){ const x1=d.d1+d.width, pw=Math.round(String(d.d1).length*0.58*100+4); return [
+    xdimH(1500,[{x:0},{x:d.d1}],{padw:4,noLeader:true,labels:[{x:d.d1/2-pw/2,y:1500-70,a:'start'}]}),
+    xdimH(600,[{x:d.d1},{x:x1}],{labels:[{x:x1+30,y:600,a:'start'}]})
+  ].map(wood04Sty); }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood16, {
+  annotate2(d,W,H){ const yLB=H-d.hLower, yLT=yLB-d.thick, yUB=yLT-d.gap; return [
+    xdimV(450,[{y:yLB},{y:H}],{noLeader:true,labels:[{x:420,y:(yLB+H)/2,a:'end'}]}),
+    xdimV(650,[{y:yUB},{y:yLT},{y:yLB}],{noLeader:true,labels:[{x:620,y:(yUB+yLT)/2,a:'end'},{x:620,y:(yLT+yLB)/2,a:'end'}]})
+  ].map(wood04Sty); }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood17, {
+  annotate2(d,W,H){ const w=d.width; return [
+    xdimH(1500,[{x:0},{x:d.d1}],{extR:w+30,labels:[{x:d.d1+w+30,y:1500,a:'start'}]}),               // від лівого краю до 1-ї смуги
+    xdimH(1800,[{x:W-d.d2},{x:W}],{extL:w+30,labels:[{x:W-d.d2-w-30,y:1800,a:'end'}]}),              // від правого краю до 2-ї смуги
+    xdimH(500,[{x:d.d1},{x:d.d1+w}],{labels:[{x:d.d1+w+30,y:500,a:'start'}]})                        // ширина смуги
+  ].map(wood04Sty); }
+});
+Object.assign(WOOD_SCHEME_RECIPES.wood18, {
+  annotate2(d,W,H){ const yb=H-d.h1, yt=yb-d.thick, yUB=yt-d.gap; return [
+    xdimV(450,[{y:yb},{y:H}],{noLeader:true,labels:[{x:420,y:(yb+H)/2,a:'end'}]}),
+    xdimV(650,[{y:yUB},{y:yt},{y:yb}],{labels:[{x:620,y:(yUB+yt)/2,a:'end'},{x:620,y:yb+130,a:'end'}]})
+  ].map(wood04Sty); }
+});
 // Допоміжні генератори розмірних ліній (стрілки + текст), у стилі креслення. x1,y1 фіксовані/нерухомі —
 // вертикальна лінія-виноска на заданому x від yA до yB; горизонтальна — на заданому y від xA до xB.
 function vDim(x,yA,yB,text){ return {orient:'v', x, y1:yA, y2:yB, text}; }
@@ -1236,6 +1448,52 @@ function hDim(y,xA,xB,text,below){ return {orient:'h', y, x1:xA, x2:xB, text, be
 function vLead(x,yFrom,yTo,text,side,fs){ return {orient:'vlead', x, y1:yFrom, y2:yTo, text, side:side||1, fs}; }
 function hLead(y,xFrom,xTo,text,side,fs){ return {orient:'hlead', y, x1:xFrom, x2:xTo, text, side:side||1, fs}; }
 function label(x,y,text,fs){ return {orient:'label', x, y, text, fs}; }
+/* ---- Розміри ВСЕРЕДИНІ полотна: розмірна лінія із засічками, число у білій «плашці», вказівник до свого розміру ---- */
+const DIM_CLR = '#c00';
+function xdimV(xLine, pts, o){ return {orient:'xv', xLine, pts, o:o||{}}; }   // pts=[{y, fromX?}]; o.labels=[{x,y,a}]
+function xdimH(yLine, pts, o){ return {orient:'xh', yLine, pts, o:o||{}}; }   // pts=[{x, fromY?}]
+function renderXDim(dm, fs){
+  // o.fs — власний розмір шрифту; o.thin — множник товщини ліній; o.light — не жирний шрифт;
+  // o.leaderAt:'end' — вказівник від кінця відрізка (ординатний розмір); o.padw — відступ плашки навколо числа; o.noLeader — без вказівника до числа; o.extL — продовження горизонтальної лінії вліво (до числа); pts[i].fromY/fromX — виносні лінії
+  const o=dm.o||{}; if(o.fs) fs=o.fs;
+  const k=fs/100, sw=6*k*(o.thin||1), tick=40*k*(o.thin?Math.max(o.thin,0.7):1), gap=8;
+  const P=dm.pts, vert = dm.orient==='xv';
+  let g='', boxes='';
+  const line=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${DIM_CLR}" stroke-width="${w}"/>`;
+  const box=(lx,ly,a,t)=>{
+    const w=Math.round(t.length*(o.light?0.56:0.58)*fs+(o.padw!=null?o.padw:(o.light?14:18))), h=Math.round(fs*0.8+8), x=a==='end'?lx-w:lx;
+    return `<rect x="${x}" y="${ly-h/2}" width="${w}" height="${h}" fill="#fff" stroke="#fff"/>`+
+           `<text x="${x+w/2}" y="${ly+fs*0.35}" font-size="${fs}" font-weight="${o.light?400:700}" fill="#000" text-anchor="middle" font-family="Arial,sans-serif">${esc(t)}</text>`;
+  };
+  const ovr=o.over||0; // подовження розмірної лінії за засічки (для дуже малих розмірів)
+  if(vert){
+    const x=dm.xLine, ys=P.map(p=>p.y);
+    g+=line(x,Math.min(...ys)-ovr,x,Math.max(...ys)+ovr,sw);
+    P.forEach(p=>{
+      if(p.fromX!=null) g+=line(p.fromX+(p.fromX<x?gap:-gap),p.y,x+(p.fromX<x?18:-18),p.y,sw*0.7);
+      g+=line(x-tick/2,p.y+tick/2,x+tick/2,p.y-tick/2,sw*1.3);
+    });
+    for(let i=0;i<P.length-1;i++){
+      const a=P[i].y,b=P[i+1].y, t=String(Math.round(Math.abs(b-a))), mid=(a+b)/2, L=o.labels[i];
+      if(!o.noLeader && (Math.abs(L.y-mid)>8 || Math.abs(L.x-x)>fs*0.9)) g+=line(x+(L.a==='end'?-6:6),(o.leaderAt==='end'?b:mid),L.x,L.y,sw*0.8);
+      if(L.shelf) g+=line(L.shelf.x1,L.shelf.y,L.shelf.x2,L.shelf.y,sw*0.8); // «полиця» під числом, що впирається в розмірну лінію
+      boxes+=box(L.x,L.y,L.a,(o.texts&&o.texts[i])||t);
+    }
+  }else{
+    const y=dm.yLine, xs=P.map(p=>p.x);
+    g+=line(Math.min(...xs)-ovr-(o.extL||0),y,Math.max(...xs)+ovr+(o.extR||0),y,sw);
+    P.forEach(p=>{
+      if(p.fromY!=null) g+=line(p.x,p.fromY+(p.fromY<y?gap:-gap),p.x,y+(p.fromY<y?18:-18),sw*0.7);
+      g+=line(p.x-tick/2,y+tick/2,p.x+tick/2,y-tick/2,sw*1.3);
+    });
+    for(let i=0;i<P.length-1;i++){
+      const a=P[i].x,b=P[i+1].x, t=String(Math.round(Math.abs(b-a))), mid=(a+b)/2, L=o.labels[i];
+      if(!o.noLeader && Math.abs(L.y-y)>8) g+=line(mid,y+(L.y>y?6:-6),L.x,L.y,sw*0.8);
+      boxes+=box(L.x,L.y,L.a,(o.texts&&o.texts[i])||t);
+    }
+  }
+  return g+boxes;
+}
 function renderDimSVG(dm){
   const ARR=14, FS=60;
   if(dm.orient==='v'){
@@ -1292,6 +1550,7 @@ function getWoodSchemeDims(schemeKey, overrides, realW, realH){
   const recipe = WOOD_SCHEME_RECIPES[schemeKey]; if(!recipe) return null;
   const d = {};
   const W = realW>0 ? realW : WOOD_SCHEME_W, H = realH>0 ? realH : WOOD_SCHEME_H;
+  if(recipe.migrateOverrides) overrides = recipe.migrateOverrides(overrides, W, H); // перенос старих збережених значень у нові поля
   recipe.dims.forEach(spec=>{
     if(overrides && overrides[spec.key]!=null && overrides[spec.key]!==''){ d[spec.key] = parseFloat(overrides[spec.key]); return; }
     d[spec.key] = typeof spec.def==='function' ? spec.def(W,H,d) : spec.def; // деякі розміри (напр. WOOD 09 "ширина лінії") за замовчуванням залежать від реальної ширини/висоти дверей
@@ -1330,6 +1589,7 @@ function sha256hex(str){
   }
   return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
 }
+let WOOD_CLIP_SEQ = 0;
 function renderWoodSchemeSVG(schemeKey, overrides, realW, realH, showDims, compact){
   const recipe = WOOD_SCHEME_RECIPES[schemeKey]; if(!recipe) return '';
   const d = getWoodSchemeDims(schemeKey, overrides, realW, realH);
@@ -1337,8 +1597,15 @@ function renderWoodSchemeSVG(schemeKey, overrides, realW, realH, showDims, compa
   // замовлення (2050/2300/2500мм) довжина ліній перераховується, самі відступи не змінюються.
   const W = realW>0 ? realW : WOOD_SCHEME_W;
   const H = realH>0 ? realH : WOOD_SCHEME_H;
-  const els = recipe.draw(d,W,H).flatMap(el=>offsetGrooveLine(el, WOOD_GROOVE_GAP));
-  const lines = els.map(el=>{
+  const lwv = (d.lw!=null && !isNaN(d.lw) && d.lw>0) ? d.lw : WOOD_GROOVE_GAP; // ширина канавки, мм
+  const els = recipe.draw(d,W,H).flatMap(el=>offsetGrooveLine(el, lwv));
+  const bandEls = (d.lw!=null) ? els.filter(el=>el.t==='line' && el.noGap) : []; // «одинарні» лінії з урахуванням товщини малюємо смугою з контуром
+  const clipId = 'woodClip'+(++WOOD_CLIP_SEQ);
+  const bandsSvg = bandEls.length ? `<g clip-path="url(#${clipId})">`
+    + bandEls.map(el=>`<line x1="${el.x1}" y1="${el.y1}" x2="${el.x2}" y2="${el.y2}" stroke="#222" stroke-width="${lwv+4}" stroke-linecap="square"/>`).join('')
+    + bandEls.map(el=>`<line x1="${el.x1}" y1="${el.y1}" x2="${el.x2}" y2="${el.y2}" stroke="#fff" stroke-width="${Math.max(lwv-4,0.1)}" stroke-linecap="square"/>`).join('')
+    + '</g>' : '';
+  const lines = els.filter(el=>bandEls.indexOf(el)<0).map(el=>{
     if(el.t==='line') return `<line x1="${el.x1}" y1="${el.y1}" x2="${el.x2}" y2="${el.y2}" stroke="#222" stroke-width="4"/>`;
     if(el.t==='path') return `<path d="${el.d}" fill="none" stroke="#222" stroke-width="4"/>`;
     if(el.t==='rect' && el.frame){
@@ -1348,19 +1615,25 @@ function renderWoodSchemeSVG(schemeKey, overrides, realW, realH, showDims, compa
     if(el.t==='rect') return `<rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" fill="${el.glass?'url(#woodGlassHatch)':'none'}" ${el.noStroke?'':'stroke="#222" stroke-width="4"'}/>`;
     return '';
   }).join('');
-  const handleY = H - (recipe.handleY!=null ? recipe.handleY : 1000);
-  const dimsSvg = (showDims && recipe.annotate) ? recipe.annotate(d,W,H,compact?110:70).map(el=>renderLeadSVG(el, compact?110:70)).join('') : '';
+  const handleY = H - (recipe.handleY!=null ? recipe.handleY : 950);
+  // Нова схема розмірів (усередині полотна, числа на білих плашках) — якщо для моделі задано annotate2
+  const useX2 = !!(showDims && recipe.annotate2);
+  const dimsSvg = useX2 ? recipe.annotate2(d,W,H).map(dm=>renderXDim(dm, compact?115:100)).join('')
+    : (showDims && recipe.annotate) ? recipe.annotate(d,W,H,compact?110:70).map(el=>renderLeadSVG(el, compact?110:70)).join('') : '';
+  const lwDimSvg = (showDims && recipe.lwdim && d.lw>0) ? recipe.lwdim(d,W,H).map(dm=>renderXDim(dm, compact?115:100)).join('') : ''; // розмір «товщина лінії»
   const ML=20, MR=100, MT=110, MB=20; // розміри тепер малюються всередині полотна — поля потрібні лише під невеликий виступ тексту
-  const vb = showDims ? `${-ML} ${-MT} ${W+ML+MR} ${H+MT+MB}` : `0 0 ${W} ${H}`;
+  const vb = useX2 ? `-10 -10 ${W+20} ${H+20+(recipe.vbPadBottom||0)}` : showDims ? `${-ML} ${-MT} ${W+ML+MR} ${H+MT+MB}` : `0 0 ${W} ${H}`;
   return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" style="width:100%; max-width:${compact?150:(showDims?260:220)}px; height:${compact?190:(showDims?330:280)}px; display:block; margin:0 auto; background:#fff;">
     <defs><pattern id="woodGlassHatch" width="26" height="26" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
       <rect width="26" height="26" fill="#fff"/>
       <line x1="0" y1="0" x2="0" y2="26" stroke="#222" stroke-width="7"/>
-    </pattern></defs>
+    </pattern><clipPath id="${clipId}"><rect x="4" y="4" width="${W-8}" height="${H-8}"/></clipPath></defs>
     <rect x="4" y="4" width="${W-8}" height="${H-8}" fill="none" stroke="#000" stroke-width="8"/>
-    <rect x="30" y="${handleY-6}" width="70" height="12" fill="none" stroke="#000" stroke-width="4"/>
     ${lines}
+    ${bandsSvg}
+    <rect x="30" y="${handleY-6}" width="70" height="12" fill="#fff" stroke="#000" stroke-width="4"/>
     ${dimsSvg}
+    ${lwDimSvg}
   </svg>`;
 }
 // Редактор ескізу (малювалка): фігури зберігаються як вектор (плоскі масиви чисел — Firestore не дозволяє масив у масиві), готовий малюнок — JPEG
