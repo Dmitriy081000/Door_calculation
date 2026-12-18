@@ -172,6 +172,14 @@
   /* ===== Specification ===== */
   .spec-sheet{background:#fff; border:1px solid var(--line); padding:14px; margin-bottom:22px; color:#000; font-weight:700; overflow-x:auto;}
   .spec-head{border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:8px; min-width:1100px;}
+  .spec-head2{position:relative; height:90px; margin-bottom:8px; font-weight:700;}
+  .spec-head2 .sh-r1, .spec-head2 .sh-r2{display:flex;}
+  .spec-head2 .sh-yel{background:#FFFF00; border:1px solid #000; height:22px; box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .spec-head2 .sh-lbl{font-size:14px; text-align:center; line-height:20px;}
+  .spec-head2 .sh-box{border:1px solid #000; height:34px; box-sizing:border-box; text-align:center; line-height:32px; font-size:13px;}
+  .spec-head2 .sh-num{font-size:24px;}
+  .spec-head2 .sh-days{position:absolute; left:0; top:62px; width:130px; text-align:center; font-size:14px; font-weight:400;}
+  .spec-head2 .sh-small{position:absolute; transform:translateX(-50%); font-size:9px; white-space:nowrap; line-height:1.2;}
   .spec-headinfo{width:100%; border-collapse:collapse; font-size:12px;}
   .spec-headinfo td{padding:2px 6px; vertical-align:top; border:none;}
   .spec-page{position:relative; min-width:1100px;}
@@ -184,6 +192,20 @@
     white-space:normal; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box; resize:none; overflow:hidden;
     font-family:inherit; font-weight:700; display:block; line-height:1.25; vertical-align:middle;
   }
+  .spec-table td.fr-cell{position:relative;}
+  .spec-table tr.note-row td, .spec-table tr.fr-fill td, .spec-table tr.fr-row td{height:22px;}
+  .spec-table tr.note-row td.fr-cell textarea{text-align:center; font-size:13px; font-weight:700;}
+  .spec-table td.draw-anchor{position:relative; overflow:visible !important;}
+  .draw-layer{position:absolute; left:0; top:0; height:0; z-index:4; pointer-events:none;}
+  .draw-flow{display:flex; flex-direction:column; gap:10px; padding:4px 6px; box-sizing:border-box;}
+  .draw-line{display:flex; flex-wrap:nowrap; gap:10px; align-items:flex-start;}
+  .draw-item{pointer-events:auto; cursor:move; background:#fff; user-select:none; touch-action:none;}
+  .draw-item:hover{outline:1px dashed var(--copper);}
+  .draw-item img, .draw-item svg{pointer-events:none;}
+  .fr-join{position:absolute; right:0; top:50%; transform:translateY(-50%); width:13px; height:16px; background:#fff; border:1px solid #888; border-radius:3px; font-size:10px; line-height:14px; text-align:center; cursor:pointer; opacity:0; z-index:5;}
+  .fr-split{position:absolute; left:0; top:0; width:14px; height:14px; background:#fff; border:1px solid #888; border-radius:3px; font-size:10px; line-height:12px; text-align:center; cursor:pointer; opacity:0; z-index:5;}
+  .fr-row:hover .fr-join, .fr-row:hover .fr-split{opacity:.9;}
+  .fr-join:hover, .fr-split:hover{background:#FFE9A8;}
   .spec-table td textarea:focus{outline:1px solid var(--brass); background:#FFF8EC;}
   .spec-table td select.screen-only{width:100%; border:none; background:transparent; text-align:center; font-size:10px; color:#000; font-weight:700;}
   .spec-print-val{display:none; font-size:10px;}
@@ -214,8 +236,8 @@
   .pr-sum{font-size:14px; font-weight:700; padding-top:30px;}
   .pr-sum b{margin-left:18px;}
   .spec-col-numL{width:3%;} .spec-col-name{width:8%;} .spec-col-bh{width:4.7%;} .spec-col-bw{width:4%;}
-  .spec-col-ph{width:4.7%;} .spec-col-pw{width:4%;} .spec-col-finish{width:12%;} .spec-col-pcolor{width:6%;}
-  .spec-col-opening{width:6%;} .spec-col-hinge{width:6%;} .spec-col-hqty{width:3%;} .spec-col-box{width:8.5%;}
+  .spec-col-ph{width:4.7%;} .spec-col-pw{width:4%;} .spec-col-finish{width:11%;} .spec-col-pcolor{width:6%;}
+  .spec-col-opening{width:6%;} .spec-col-hinge{width:7.5%;} .spec-col-hqty{width:3%;} .spec-col-box{width:8.5%;}
   .spec-col-handle{width:4%;} .spec-col-wc{width:4%;} .spec-col-lock{width:7%;} .spec-col-lcolor{width:5%;}
   .spec-col-scolor{width:5%;} .spec-col-hcolor{width:5%;} .spec-col-num{width:1.5%;}
   .spec-col-dobirnaplanka{width:5.5%;} .spec-col-lyshtva{width:4%;} .spec-col-decor{width:9%;}
@@ -235,7 +257,7 @@
 
   /* Прихований контейнер для вимірювання висоти листів (підгонка під N сторінок) — геометрія як у друку */
   .spec-measure .spec-sheet{padding:0; border:none; margin:0; overflow:visible;}
-  .spec-measure .spec-head, .spec-measure .spec-page, .spec-measure .spec-table{min-width:0;}
+  .spec-measure .spec-head, .spec-measure .spec-head2, .spec-measure .spec-page, .spec-measure .spec-table{min-width:0;}
   .spec-measure select.screen-only, .spec-measure .no-print{display:none !important;}
   .spec-measure .spec-print-val{display:block;}
   .spec-measure .spec-note{resize:none; overflow:visible;}
@@ -2108,6 +2130,8 @@ function render(){
   else if(state.tab==='specs') app.innerHTML = state.viewSpecId ? renderSpecView(state.viewSpecId) : renderSpecsList();
   app.classList.toggle('wide', state.tab==='specs'); // у вкладці специфікацій ширша робоча область, щоб таблицю не треба було гортати
   attachHandlers();
+  specFitDrawRows(app);
+  specMaterializeFillers(app);
 
   if(restoreId){
     const el = document.getElementById(restoreId);
@@ -2751,18 +2775,20 @@ function specPageOf(idx, sizes){
   for(let i=0;i<sizes.length;i++){ if(left < sizes[i]) return i+1; left -= sizes[i]; }
   return sizes.length + Math.floor(left/Math.max(1,sizes[sizes.length-1]))+1;
 }
+const isTailRow = e=> e.type==='note' || (e.type==='free' && e.tail);   // нижній блок (примітки, рядки під креслення)
+const isBodyRow = e=> e.type==='door' || (e.type==='free' && !e.tail); // рядки основної частини таблиці
 function assignSpecPages(entries, perPage){
   perPage = perPage || 10;
   // Примітки завжди друкуються внизу, після всіх дверей — не там, де їх додали.
-  const sorted = [...entries.filter(e=>e.type!=='note'), ...entries.filter(e=>e.type==='note')];
-  const totalDoors = sorted.filter(e=>e.type==='door').length;
+  const sorted = [...entries.filter(e=>!isTailRow(e)), ...entries.filter(isTailRow)];
+  const totalDoors = sorted.filter(e=>!isTailRow(e)).length; // вільні рядки займають місце в таблиці нарівні з дверима
   const lastDoorsPage = totalDoors>0 ? specPageOf(totalDoors-1, perPage) : 1; // де фактично закінчились двері — примітки йдуть саме сюди, не на новий лист
   let doorIdx = 0;
   return sorted.map(e=>{
-    if(e.type==='note') return {...e, _page:lastDoorsPage};
+    if(isTailRow(e)) return {...e, _page:lastDoorsPage, _lastPg:true};
     const page = specPageOf(doorIdx, perPage);
     doorIdx++;
-    return {...e, _page:page};
+    return {...e, _page:page, _lastPg: page===lastDoorsPage};
   });
 }
 
@@ -2813,16 +2839,19 @@ function specRegenNotes(sp){
   [L.h, L.t].forEach(a=> (a||[]).forEach(e=>{ if(e.did && e.src) srcByDid[e.did] = e.src; }));
   const regen = (arr, withDobirna)=>{
     if(!arr) return arr;
-    const doors = arr.filter(e=>e.type!=='note');
+    const doors = arr.filter(e=>!isTailRow(e));
     const groups = {}; let n = 0;
     doors.forEach(e=>{
-      n++;
+      n++; // вільні рядки теж мають номер (як у таблиці Excel)
+      if(e.type!=='door') return;
       const src = srcByDid[e.did]; if(!src) return;
       specOptionTexts(src, withDobirna).forEach(t=>{ (groups[t]=groups[t]||[]).push(n); });
     });
     const opt = Object.keys(groups).map(t=>({id:uid(), type:'note', auto:'opt', text:'Позиція: '+groups[t].join(',')+' - Опція: '+t}));
-    const others = arr.filter(e=>e.type==='note' && e.auto!=='opt');
-    return [...doors, ...opt, ...others];
+    // порожній рядок між рядками дверей і рядками-опціями
+    const spacer = opt.length ? [{id:uid(), type:'free', tail:true, auto:'spacer', cells:{}, merges:[]}] : [];
+    const others = arr.filter(e=>isTailRow(e) && !(e.type==='note' && e.auto==='opt') && e.auto!=='spacer');
+    return [...doors, ...spacer, ...opt, ...others];
   };
   L.h = regen(L.h, false); L.t = regen(L.t, true); L.alu = regen(L.alu, false);
   if(L.cut) L.cut = [...L.cut.filter(e=>e.type!=='note'), ...L.cut.filter(e=>e.type==='note')];
@@ -2874,6 +2903,19 @@ function specMoveEntry(sp, id, dir){
   const found = specFindEntry(sp, id); if(!found) return false;
   const L = specGetLists(sp);
   const {entry, key, list} = found;
+  if(entry.type==='free' && entry.tail){
+    const pos = list.map((e,i)=>isTailRow(e)?i:-1).filter(i=>i>=0);
+    const idx = list.indexOf(entry); const k = pos.indexOf(idx); const t = pos[k+dir]; if(t==null) return false;
+    [list[idx], list[t]] = [list[t], list[idx]];
+    return true;
+  }
+  if(entry.type==='free'){
+    const pos = list.map((e,i)=>!isTailRow(e)?i:-1).filter(i=>i>=0);
+    const idx = list.indexOf(entry); const k = pos.indexOf(idx); const t = pos[k+dir]; if(t==null) return false;
+    [list[idx], list[t]] = [list[t], list[idx]];
+    specSyncOrder(L); specSetLists(sp, L); specRegenNotes(sp);
+    return true;
+  }
   if(entry.type==='note'){
     const pos = list.map((e,i)=>e.type==='note'?i:-1).filter(i=>i>=0);
     const k = pos.indexOf(list.indexOf(entry)); const t = pos[k+dir]; if(t==null) return false;
@@ -2894,7 +2936,7 @@ function specMoveEntry(sp, id, dir){
   if(!mainArr) return false;
   let neighborDid;
   if(key==='h' || key==='t'){
-    const pos = mainArr.map((e,i)=>e.type==='door'?i:-1).filter(i=>i>=0);
+    const pos = mainArr.map((e,i)=>!isTailRow(e)?i:-1).filter(i=>i>=0);
     const idx = mainArr.indexOf(entry); const k = pos.indexOf(idx); const t = pos[k+dir]; if(t==null) return false;
     [mainArr[idx], mainArr[t]] = [mainArr[t], mainArr[idx]];
   } else {
@@ -2943,12 +2985,187 @@ function renderSpecsList(){
   </div>`;
 }
 
+
+// Розміри PNG з base64 (щоб малюнок мав відому висоту ще до завантаження і блок креслень рахувався точно)
+function pngImgTag(b64, w, alt){
+  let h = 0;
+  try{ const b = atob(b64.slice(0,32)); const g = i=>b.charCodeAt(i);
+       const pw = ((g(16)<<24)|(g(17)<<16)|(g(18)<<8)|g(19))>>>0, ph = ((g(20)<<24)|(g(21)<<16)|(g(22)<<8)|g(23))>>>0;
+       if(pw>0 && ph>0) h = Math.round(w*ph/pw); }catch(err){}
+  return `<img src="data:image/png;base64,${b64}" alt="${alt}" style="width:${w}px;${h?`height:${h}px;`:''}display:block;">`;
+}
+// Нижній блок таблиці: рядки-примітки і порожні рядки — звичайні комірки (їх можна об'єднувати й заповнювати), а креслення
+// (ескізи/схеми дверей, конструкція короба, схеми відкривання) — окремі картинки, що лежать поверх цих комірок і
+// перетягуються мишкою. Їхні положення зберігаються в sp.drawPos[ключ] = {x: частка ширини таблиці, y: px від верху блоку}.
+// Порожніх рядків має бути стільки, щоб креслення влізли по висоті (specFitDrawRows — міряє реальний DOM).
+function specTailRowsHtml(sp, pageEntries, o){
+  const {ncols, K, skipDiagram, trim, listKey} = o;
+  const tails = pageEntries.filter(isTailRow);
+  const items = []; // {key, w, html}
+  if(trim){
+    const withScheme = pageEntries.filter(e=>e.type==='door' && e.woodSchemeKey && (WOOD_SCHEME_RECIPES[e.woodSchemeKey] || (e.woodSchemeKey==='sketch' && e.sketchId && (sp.sketches||{})[e.sketchId])));
+    // Однакова модель + однакові розміри + однаковий реальний розмір полотна → одна схема на всіх,
+    // з переліком номерів рядків, яких вона стосується.
+    const schemeGroups = [];
+    withScheme.forEach(e=>{
+      const [ph,pw] = (e.panelSize||'').split(/[x×]/i).map(v=>parseFloat(v)||0);
+      const isSk = e.woodSchemeKey==='sketch';
+      const resolved = isSk ? {} : getWoodSchemeDims(e.woodSchemeKey, e.woodSchemeDims||{}, pw, ph);
+      const sig = (isSk ? 'sketch:'+e.sketchId : e.woodSchemeKey)+'|'+ph+'x'+pw+'|'+JSON.stringify(resolved);
+      let g = schemeGroups.find(x=>x.sig===sig);
+      if(!g){ g = {sig, key:(isSk ? 'sk:'+e.sketchId : e.woodSchemeKey)+'|'+ph+'x'+pw, schemeKey:e.woodSchemeKey, dims:e.woodSchemeDims, w:pw, h:ph, sketch:(isSk ? (sp.sketches||{})[e.sketchId] : null), label:(e.decor||'').split('\n')[0]||e.name, nums:[]}; schemeGroups.push(g); }
+      g.nums.push(e._num);
+    });
+    const usedKeys = {};
+    schemeGroups.forEach(g=>{
+      let k = g.key; if(usedKeys[k]){ usedKeys[k]++; k += '#'+usedKeys[k]; } else usedKeys[k] = 1;
+      items.push({key:k, w:150, html:`
+      <div style="width:150px; text-align:center;">
+        ${g.sketch
+          ? `<div style="height:190px; display:flex; align-items:center; justify-content:center; background:#fff;"><img src="${g.sketch.img}" alt="Ескіз" style="max-width:150px; max-height:190px; object-fit:contain; display:block;"></div>`
+          : renderWoodSchemeSVG(g.schemeKey, g.dims||{}, g.w, g.h, true, true)}
+        <div style="font-size:8px; font-weight:700; margin-top:2px;">№${g.nums.join(', ')} — ${esc(g.label)}</div>
+        ${g.sketch ? `<div style="font-size:8px;">${esc(g.sketch.name||'')} · ${g.h}×${g.w}</div>` : ''}
+      </div>`});
+    });
+    if(!skipDiagram){
+      items.push({key:'box', w:200, html:pngImgTag(TRIMBOX_DIAGRAM_B64,200,'Короб, добірна планка, лиштва')});
+      items.push({key:'open', w:180, html:pngImgTag(OPENING_DIAGRAM_B64,180,'Тип відкривання')});
+    }
+  } else if(!skipDiagram){
+    items.push({key:'open', w:180, html:pngImgTag(OPENING_DIAGRAM_B64,180,'Тип відкривання')});
+  }
+  const hasDraw = items.length>0;
+  if(!tails.length && !hasDraw) return '';
+  const leftEnd = hasDraw ? K-1 : ncols-2; // примітка за замовчуванням об'єднана до початку області креслень
+  // Стартове розташування: по рядках зліва направо (за шириною області в друкованій геометрії); JS знімає виміри
+  // і переводить у абсолютні координати, якщо користувач ще не переносив картинку.
+  let layer = '';
+  if(hasDraw){
+    const rightFrac = o.rightFrac||0.3;
+    const areaPx = 1062 * rightFrac - 14;
+    const lines = []; let cur = [], curW = 0;
+    items.forEach(it=>{
+      if(cur.length && curW + 10 + it.w > areaPx){ lines.push(cur); cur = []; curW = 0; }
+      curW += (cur.length?10:0) + it.w; cur.push(it);
+    });
+    if(cur.length) lines.push(cur);
+    const pos = sp.drawPos || {};
+    const itemHtml = it=>{
+      const pp = pos[it.key];
+      return `<div class="draw-item" data-draw-key="${esc(it.key)}"${pp ? ` data-x="${pp.x}" data-y="${pp.y}"` : ''}>${it.html}</div>`;
+    };
+    layer = `<div class="draw-layer" data-draw-layer data-ncols="${ncols}" data-listkey="${listKey||''}" data-lastpg="${pageEntries.some(e=>e._lastPg)?1:0}">
+      <div class="draw-flow" style="margin-left:${((1-rightFrac)*100).toFixed(2)}%;">${lines.map(l=>`<div class="draw-line">${l.map(itemHtml).join('')}</div>`).join('')}</div></div>`;
+  }
+  const rows = [];
+  const mv = e=>`<div class="no-print" style="display:flex; flex-direction:column; gap:0; justify-content:center; align-items:center;">
+        <button class="icon-btn" data-move-entry="${e.id}" data-dir="up" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">↑</button>
+        <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">↓</button>
+        <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">✕</button>
+      </div>`;
+  tails.forEach((e,i)=> rows.push(renderFreeRowHtml(e, ncols, mv(e), {defEnd:leftEnd, anchor: i===0 ? layer : ''})));
+  if(!rows.length){
+    const nn = pageEntries.reduce((a,e)=>Math.max(a, parseInt(e._num)||0), 0) + 1;
+    rows.push(`<tr class="fr-fill" data-rownum="${nn}"><td class="mono draw-anchor">${nn}${layer}</td>${'<td></td>'.repeat(ncols-2)}<td class="mono">${nn}</td></tr>`);
+  }
+  return rows.join('');
+}
+// Креслення стають абсолютно позиціонованими (стартові місця беремо з виміру потоку), блок рядків під ними добудовується
+// порожніми рядками, поки не вміститься найнижче креслення.
+function specFitDrawRows(root){
+  (root||document).querySelectorAll('[data-draw-layer]').forEach(layer=>{
+    const tbl = layer.closest('table'); if(!tbl) return;
+    const W = tbl.offsetWidth; layer.style.width = W+'px';
+    const items = [...layer.querySelectorAll('.draw-item')];
+    const meas = items.map(it=>({l:it.offsetLeft, t:it.offsetTop}));
+    items.forEach((it,i)=>{
+      const hasPos = it.dataset.x!==undefined && it.dataset.y!==undefined;
+      const l = hasPos ? Math.max(0, parseFloat(it.dataset.x)*W) : meas[i].l;
+      const t = hasPos ? Math.max(0, parseFloat(it.dataset.y)) : meas[i].t;
+      it.style.left = l+'px'; it.style.top = t+'px';
+    });
+    items.forEach(it=>{ it.style.position = 'absolute'; layer.appendChild(it); });
+    const flow = layer.querySelector('.draw-flow'); if(flow) flow.remove();
+    const need = items.reduce((a,it)=> Math.max(a, it.offsetTop + it.offsetHeight), 0) + 6;
+    const anchorTr = layer.closest('tr');
+    const group = ()=>{ const out=[]; let t=anchorTr; while(t){ out.push(t); t=t.nextElementSibling; } return out; };
+    const nc = parseInt(layer.dataset.ncols)||20;
+    let trs = group(), guard = 0, h = trs.reduce((a,t)=>a+t.offsetHeight,0);
+    while(h < need && guard++ < 80){
+      const add = Math.max(1, Math.floor((need-h)/22));
+      let after = trs[trs.length-1];
+      for(let i=0;i<add;i++){
+        const nn = (parseInt(after.dataset.rownum)||0) + 1;
+        const tr = document.createElement('tr'); tr.className = 'fr-fill'; tr.dataset.rownum = String(nn); tr.dataset.virtual = '1';
+        tr.innerHTML = `<td class="mono">${nn}</td>${'<td></td>'.repeat(nc-2)}<td class="mono">${nn}</td>`;
+        after.after(tr); after = tr;
+      }
+      trs = group(); h = trs.reduce((a,t)=>a+t.offsetHeight,0);
+    }
+  });
+}
+// Живий екран: порожні рядки, яких бракувало під креслення на останньому листі, робимо справжніми (щоб їх можна було
+// заповнювати й об'єднувати) і малюємо заново. Захист від зациклення — не більше двох проходів поспіль.
+let specMatPasses = 0;
+async function specMaterializeFillers(root){
+  const sp = state.specifications.find(x=>x.id===state.viewSpecId); if(!sp) return false;
+  let added = 0;
+  (root||document).querySelectorAll('[data-draw-layer][data-lastpg="1"]').forEach(layer=>{
+    const key = layer.dataset.listkey; if(!key || !Array.isArray(sp[key])) return;
+    const v = layer.closest('tbody').querySelectorAll('tr[data-virtual]').length;
+    for(let i=0;i<v;i++){ sp[key].push({id:uid(), type:'free', tail:true, cells:{}, merges:[]}); added++; }
+  });
+  if(!added){ specMatPasses = 0; return false; }
+  if(specMatPasses++ >= 2){ return false; }
+  await persistSpec(sp); render();
+  return true;
+}
 function noteBoxHtml(e, moveBtns){
   const sz = (e.boxW?`width:${e.boxW}px;`:'') + (e.boxH?`height:${e.boxH}px;`:'');
   return `<div class="spec-note" data-spec-row="${e.id}" data-note-box="${e.id}" style="${sz}">
     <textarea data-specfield="text" data-entry-id="${e.id}" data-note-ta="1" rows="1">${esc(e.text||'')}</textarea>
     <div class="note-btns no-print">${moveBtns.replace('<div class="no-print"','<div')}</div>
   </div>`;
+}
+
+// Вільний рядок: порожня позиція в таблиці, комірки якої користувач сам об'єднує (як в Excel) і пише в них примітки.
+// e.cells = {індекс: текст}; e.merges = ["з-по", ...] (рядки, бо Firestore не приймає вкладені масиви). Колонка 0 — лише кнопки переміщення.
+function specFreeRanges(e, ncols, defEnd){
+  const out = []; let end = 0;
+  const raw = e.merges!==undefined ? e.merges : (defEnd>2 ? ['2-'+defEnd] : []); // примітка за замовчуванням — одна об'єднана комірка
+  raw.map(m=>String(m).split('-').map(Number))
+    .filter(m=>m.length===2 && m[0]>=1 && m[1]>m[0] && m[1]<ncols-1).sort((a,b)=>a[0]-b[0])
+    .forEach(m=>{ if(m[0]>end){ out.push(m); end = m[1]; } });
+  return out;
+}
+function specFreeXlsRow(e, ncols, st){
+  const byStart = {}; specFreeRanges(e, ncols).forEach(m=>{ byStart[m[0]] = m; });
+  let tds = `<td style="${st}">${e._num||''}</td>`;
+  for(let i=1;i<ncols-1;){
+    const m = byStart[i]; const last = m ? m[1] : i; const span = last-i+1;
+    tds += `<td${span>1?` colspan="${span}"`:''} style="${st}">${esc((e.cells && e.cells[i]) || '').replace(/\n/g,'<br>')}</td>`;
+    i = last+1;
+  }
+  return `<tr>${tds}<td style="${st}">${e._num||''}</td></tr>`;
+}
+function renderFreeRowHtml(e, ncols, moveBtns, o){
+  o = o || {};
+  const defEnd = e.type==='note' ? (o.defEnd||0) : 0;
+  const byStart = {}; specFreeRanges(e, ncols, defEnd).forEach(m=>{ byStart[m[0]] = m; });
+  const defAttr = (e.type==='note' && e.merges===undefined && defEnd>2) ? `2-${defEnd}` : '';
+  const btns = moveBtns.replace('flex-direction:column','flex-direction:row').replace(/padding:0 3px/g,'padding:0 1px');
+  let tds = `<td class="mono${o.anchor?' draw-anchor':''}">${e._num||''}${btns}${o.anchor||''}</td>`;
+  for(let i=1;i<ncols-1;){
+    const m = byStart[i]; const last = m ? m[1] : i; const span = last-i+1;
+    const txt = (e.cells && e.cells[i]!=null) ? e.cells[i] : ((e.type==='note' && i===2) ? (e.text||'') : '');
+    tds += `<td${span>1?` colspan="${span}"`:''} class="fr-cell"><textarea data-frcell="${e.id}" data-i="${i}" rows="1" style="font-size:12px;">${esc(txt)}</textarea>`
+      + (last<ncols-2 ? `<span class="no-print fr-join" data-fr-join="${e.id}" data-i="${last}" data-def="${defAttr}" title="Об'єднати з наступною коміркою">⇥</span>` : '')
+      + (span>1 ? `<span class="no-print fr-split" data-fr-split="${e.id}" data-i="${i}" data-def="${defAttr}" title="Роз'єднати комірки">✂</span>` : '')
+      + `</td>`;
+    i = last+1;
+  }
+  return `<tr data-spec-row="${e.id}" class="fr-row${isTailRow(e)?' note-row':''}" data-rownum="${e._num||''}">${tds}<td class="mono">${e._num||''}</td></tr>`;
 }
 function renderSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
   const P = 'font-weight:700; font-size:12px;'; // pulled-from-calculator fields: bold + 2pt larger than the 10px baseline
@@ -2986,12 +3203,13 @@ function renderSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
         <tr><th style="width:70px;">В</th><th style="width:70px;">Ш</th><th style="width:70px;">В</th><th style="width:70px;">Ш</th></tr>
       </thead>
       <tbody>
-        ${pageEntries.filter(e=>e.type!=='note').map(e=>{
+        ${pageEntries.filter(isBodyRow).map(e=>{
           const moveBtns = `<div class="no-print" style="display:flex; flex-direction:column; gap:0; justify-content:center; align-items:center;">
               <button class="icon-btn" data-move-entry="${e.id}" data-dir="up" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">↑</button>
               <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">↓</button>
               <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">✕</button>
             </div>`;
+          if(e.type==='free') return renderFreeRowHtml(e, 19, moveBtns);
           const [bh,bw] = (e.blockSize||'').split(/[x×]/i);
           const [ph,pw] = (e.panelSize||'').split(/[x×]/i);
           const selectField = (field,id,val,opts)=>`
@@ -3019,28 +3237,9 @@ function renderSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
             <td class="mono">${e._num}</td>
           </tr>`;
         }).join('')}
+        ${specTailRowsHtml(sp, pageEntries, {ncols:19, K:14, skipDiagram, rightFrac:0.238, listKey:'entries'})}
       </tbody>
     </table>
-    ${(()=>{
-      const notes = pageEntries.filter(e=>e.type==='note');
-      if(!notes.length && skipDiagram) return '';
-      // Дві незалежні зони поруч, як і в специфікації наличника: примітки (своя висота) і
-      // діаграма відкривання (своя висота) — жодна не тягне за собою іншу.
-      const noteBoxes = notes.map(e=>{
-        const moveBtns = `<div class="no-print" style="display:flex; gap:2px; justify-content:center; align-items:center;">
-            <button class="icon-btn" data-move-entry="${e.id}" data-dir="up" style="padding:0 3px; font-size:8px; border:none; margin:0;">↑</button>
-            <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; border:none; margin:0;">↓</button>
-            <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; border:none; margin:0;">✕</button>
-          </div>`;
-        return noteBoxHtml(e, moveBtns);
-      }).join('');
-      return `<div style="display:flex; align-items:flex-start; gap:16px; margin-top:10px;">
-        <div style="flex:0 0 46%; max-width:46%;">${noteBoxes}</div>
-        <div class="spec-diagram" style="flex:1; margin-top:0;">
-          ${skipDiagram ? '' : `<img src="data:image/png;base64,${OPENING_DIAGRAM_B64}" alt="Тип відкривання" style="width:180px; display:block;">`}
-        </div>
-      </div>`;
-    })()}
   </div>`;
 }
 
@@ -3173,12 +3372,13 @@ function renderTrimSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
         <tr><th style="width:70px;">В</th><th style="width:70px;">Ш</th><th style="width:70px;">В</th><th style="width:70px;">Ш</th></tr>
       </thead>
       <tbody>
-        ${pageEntries.filter(e=>e.type!=='note').map(e=>{
+        ${pageEntries.filter(isBodyRow).map(e=>{
           const moveBtns = `<div class="no-print" style="display:flex; flex-direction:column; gap:0; justify-content:center; align-items:center;">
               <button class="icon-btn" data-move-entry="${e.id}" data-dir="up" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">↑</button>
               <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">↓</button>
               <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">✕</button>
             </div>`;
+          if(e.type==='free') return renderFreeRowHtml(e, showProfileColor?21:20, moveBtns);
           const [bh,bw] = (e.blockSize||'').split(/[x×]/i);
           const [ph,pw] = (e.panelSize||'').split(/[x×]/i);
           const selectField = (field,id,val,opts)=>`
@@ -3208,62 +3408,9 @@ function renderTrimSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
             <td class="mono">${e._num}</td>
           </tr>`;
         }).join('')}
+        ${specTailRowsHtml(sp, pageEntries, {ncols:showProfileColor?21:20, K:7, skipDiagram, trim:true, rightFrac:showProfileColor?0.697:0.68, listKey: sp.kind==='mixed' ? 'trimEntries' : 'entries'})}
       </tbody>
     </table>
-    ${(()=>{
-      const notes = pageEntries.filter(e=>e.type==='note');
-      const withScheme = pageEntries.filter(e=>e.type==='door' && e.woodSchemeKey && (WOOD_SCHEME_RECIPES[e.woodSchemeKey] || (e.woodSchemeKey==='sketch' && e.sketchId && (sp.sketches||{})[e.sketchId])));
-      if(!notes.length && !withScheme.length && skipDiagram) return '';
-      // Три повністю незалежні зони поруч: примітки, схеми дверей цього листа, іконки —
-      // кожна зі своєю висотою, без взаємного впливу.
-      const noteBoxes = notes.map(e=>{
-        const moveBtns = `<div class="no-print" style="display:flex; gap:2px; justify-content:center; align-items:center;">
-            <button class="icon-btn" data-move-entry="${e.id}" data-dir="up" style="padding:0 3px; font-size:8px; border:none; margin:0;">↑</button>
-            <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; border:none; margin:0;">↓</button>
-            <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; border:none; margin:0;">✕</button>
-          </div>`;
-        return noteBoxHtml(e, moveBtns);
-      }).join('');
-      // Однакова модель + однакові розміри + однаковий реальний розмір полотна → одна схема на всіх,
-      // з переліком номерів рядків, яких вона стосується.
-      const schemeGroups = [];
-      withScheme.forEach(e=>{
-        const [ph,pw] = (e.panelSize||'').split(/[x×]/i).map(v=>parseFloat(v)||0);
-        const isSk = e.woodSchemeKey==='sketch';
-        const resolved = isSk ? {} : getWoodSchemeDims(e.woodSchemeKey, e.woodSchemeDims||{}, pw, ph);
-        const sig = (isSk ? 'sketch:'+e.sketchId : e.woodSchemeKey)+'|'+ph+'x'+pw+'|'+JSON.stringify(resolved);
-        let g = schemeGroups.find(x=>x.sig===sig);
-        if(!g){ g = {sig, schemeKey:e.woodSchemeKey, dims:e.woodSchemeDims, w:pw, h:ph, sketch:(e.woodSchemeKey==='sketch' ? (sp.sketches||{})[e.sketchId] : null), label:(e.decor||'').split('\n')[0]||e.name, nums:[]}; schemeGroups.push(g); }
-        g.nums.push(e._num);
-      });
-      const schemeCards = schemeGroups.map(g=>`
-        <div style="width:150px; text-align:center; margin-bottom:6px;">
-          ${g.sketch
-            ? `<div style="height:190px; display:flex; align-items:center; justify-content:center; background:#fff;"><img src="${g.sketch.img}" alt="Ескіз" style="max-width:150px; max-height:190px; object-fit:contain; display:block;"></div>`
-            : renderWoodSchemeSVG(g.schemeKey, g.dims||{}, g.w, g.h, true, true)}
-          <div style="font-size:8px; font-weight:700; margin-top:2px;">№${g.nums.join(', ')} — ${esc(g.label)}</div>
-          ${g.sketch ? `<div style="font-size:8px;">${esc(g.sketch.name||'')} · ${g.h}×${g.w}</div>` : ''}
-        </div>`).join('');
-      const diagImgs = skipDiagram ? '' : `<img src="data:image/png;base64,${OPENING_DIAGRAM_B64}" alt="Тип відкривання" style="width:180px; display:block;">
-          <img src="data:image/png;base64,${TRIMBOX_DIAGRAM_B64}" alt="Короб, добірна планка, лиштва" style="width:200px; display:block;">`;
-      // Багато схем (3 і більше): примітки й іконки складаємо стовпчиком ліворуч, а схеми отримують усю решту ширини листа —
-      // так вони йдуть у 3–4 колонки і не розтягують нижній блок по висоті.
-      if(schemeGroups.length >= 3){
-        return `<div style="display:flex; align-items:flex-start; gap:16px; margin-top:10px;">
-        <div style="flex:0 0 340px; max-width:340px;">${noteBoxes}
-          <div class="spec-diagram" style="display:flex; flex-wrap:wrap; justify-content:flex-start; gap:16px; align-items:flex-start; margin-top:${notes.length?8:0}px;">${diagImgs}</div>
-        </div>
-        <div style="flex:1; min-width:0; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start;">${schemeCards}</div>
-      </div>`;
-      }
-      return `<div style="display:flex; align-items:flex-start; gap:16px; margin-top:10px;">
-        <div style="flex:0 0 34%; max-width:34%;">${noteBoxes}</div>
-        <div style="flex:0 0 30%; max-width:30%; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start;">${schemeCards}</div>
-        <div class="spec-diagram" style="flex:1; display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; margin-top:0;">
-          ${diagImgs}
-        </div>
-      </div>`;
-    })()}
   </div>`;
 }
 
@@ -3569,8 +3716,9 @@ function specPriceData(sp, which){
   const L = specGetLists(sp);
   const groups = [];
   const mk = (label, arr)=>{
-    const doors = (arr||[]).filter(e=>e.type==='door');
-    if(doors.length) groups.push({label, rows:doors.map((e,i)=>({n:i+1, e, block:specEuro(e.priceBlock), opts:specEuro(e.priceOpts)}))});
+    const allRows = (arr||[]).filter(e=>e.type!=='note');
+    const doors = allRows.filter(e=>e.type==='door');
+    if(doors.length) groups.push({label, rows:doors.map(e=>({n:allRows.indexOf(e)+1, e, block:specEuro(e.priceBlock), opts:specEuro(e.priceOpts)}))});
   };
   if(which!=='t') mk('Прихований монтаж', L.h);
   if(which!=='h') mk('WOOD', L.t);
@@ -3651,7 +3799,7 @@ function renderSpecTermsBlock(sp, which){
   rows.push('Опції:'+(opts.length ? ' '+opts.join('. ') : ''));
   SPEC_FIXED_TERMS.forEach(t=> rows.push(t));
   const cellB = 'border:1px solid #000; padding:1px 4px; font-size:10px; font-weight:700; line-height:1.2;';
-  return `<div class="spec-bottom"><div class="spec-terms" style="margin-top:8px;">
+  return `<div class="spec-bottom"><div class="spec-terms" style="margin-top:22px;">
     <div style="background:#FFFF00; height:9px; border:1px solid #000; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></div>
     <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
       ${rows.map((t,i)=>`<tr><td style="${cellB} width:3%; text-align:center; color:#000;">${i+1}</td><td style="${cellB} text-align:center; color:#E00000;">${esc(t)}</td></tr>`).join('')}
@@ -3660,6 +3808,29 @@ function renderSpecTermsBlock(sp, which){
 }
 /* Основні листи специфікації. perPage — скільки дверей на листі, scale — масштаб вмісту листа (zoom).
    Для підгонки під N сторінок (режим «Клієнт») обидва значення підбирає specComputeFit. */
+/* Шапка листа специфікації: така сама, як у ручному Excel-зразку (№ замовлення, дата, «Додаток», термін дії, «45 днів», «ФУРНИТУРА») */
+function specHeadHtml(sp, label){
+  return `<div class="spec-head2">
+    <div class="sh-r1"><div class="sh-yel" style="width:130px;"></div><div class="sh-yel sh-lbl" style="width:100px;">Дата</div></div>
+    <div class="sh-r2"><div class="sh-box" style="width:40px;">№</div><div class="sh-box sh-num" style="width:90px;">${esc(sp.number)}</div><div class="sh-box sh-dt" style="width:100px;">${esc(sp.date)}</div></div>
+    <div class="sh-days">${esc(sp.productionDays)} днів</div>
+    <div class="sh-small" style="left:245px; top:22px; transform:none;">${esc(label)}.</div>
+    <div class="sh-small" style="left:590px; top:22px;">Термін дії комерційної пропозиції ${esc(sp.offerValidDays)} дні</div>
+    <div class="sh-small" style="left:700px; top:68px; font-size:11px;">ФУРНИТУРА</div>
+  </div>`;
+}
+// Стара шапка — лишається для листів розкрою
+function specHeadOldHtml(sp, label){
+  return `<div class="spec-head">
+        <table class="spec-headinfo"><tr>
+          <td><b>Замовлення</b><br><span class="mono" style="font-size:16px;">${esc(sp.number)}</span></td>
+          <td><b>Дата</b><br>${esc(sp.date)}</td>
+          <td style="width:40%; text-align:center; font-weight:700; font-size:14px;">${esc(label)}</td>
+          <td style="text-align:right;">Термін дії комерційної пропозиції ${esc(sp.offerValidDays)} дні</td>
+        </tr></table>
+        <div style="text-align:center; font-size:11px; margin-top:2px;">Термін ${esc(sp.productionDays)} днів</div>
+      </div>`;
+}
 function specMainSheetsHtml(sp, perPage, scale, notLast){
   const zoomOf = idx=>{ const sc = Array.isArray(scale) ? (scale[idx]||1) : (scale||1); return sc<1 ? ` style="zoom:${sc};"` : ''; };
   const isMixed = sp.kind==='mixed';
@@ -3677,15 +3848,7 @@ function specMainSheetsHtml(sp, perPage, scale, notLast){
   const sheetsHtml = isMixed
     ? Array.from({length:sheetCount}, (_,idx)=>`
     <div class="spec-sheet${idx===sheetCount-1 && !notLast?' has-terms':''}"><div class="spec-fit"${zoomOf(idx)}>
-      <div class="spec-head">
-        <table class="spec-headinfo"><tr>
-          <td><b>Замовлення</b><br><span class="mono" style="font-size:16px;">${esc(sp.number)}</span></td>
-          <td><b>Дата</b><br>${esc(sp.date)}</td>
-          <td style="width:40%; text-align:center; font-weight:700; font-size:14px;">Додаток ${idx+1}${sheetCount>1?' (стор. '+(idx+1)+' з '+sheetCount+')':''}</td>
-          <td style="text-align:right;">Термін дії комерційної пропозиції ${esc(sp.offerValidDays)} дні</td>
-        </tr></table>
-        <div style="text-align:center; font-size:11px; margin-top:2px;">Термін ${esc(sp.productionDays)} днів</div>
-      </div>
+      ${specHeadHtml(sp, 'Додаток '+(idx+1)+(sheetCount>1?' (стор. '+(idx+1)+' з '+sheetCount+')':''))}
       ${hiddenPages[idx] ? renderSpecPageTable(sp, idx+1, hiddenPages[idx], true) : ''}
       ${trimPages[idx] ? `<div style="text-align:center; font-weight:700; font-size:13px; background:#eee; padding:3px 0;">WOOD</div>${renderTrimSpecPageTable(sp, idx+1, trimPages[idx], false)}` : `
       <div class="spec-diagram" style="display:flex; gap:16px; align-items:flex-start;">
@@ -3695,15 +3858,7 @@ function specMainSheetsHtml(sp, perPage, scale, notLast){
     </div></div>`).join('')
     : pageNums.map((pn,idx)=>`
     <div class="spec-sheet${idx===pageNums.length-1 && sp.kind!=='cutting' && !notLast?' has-terms':''}"><div class="spec-fit"${zoomOf(idx)}>
-      <div class="spec-head">
-        <table class="spec-headinfo"><tr>
-          <td><b>Замовлення</b><br><span class="mono" style="font-size:16px;">${esc(sp.number)}</span></td>
-          <td><b>Дата</b><br>${esc(sp.date)}</td>
-          <td style="width:40%; text-align:center; font-weight:700; font-size:14px;">Додаток ${idx+1}${pageNums.length>1?' (стор. '+(idx+1)+' з '+pageNums.length+')':''}</td>
-          <td style="text-align:right;">Термін дії комерційної пропозиції ${esc(sp.offerValidDays)} дні</td>
-        </tr></table>
-        <div style="text-align:center; font-size:11px; margin-top:2px;">Термін ${esc(sp.productionDays)} днів</div>
-      </div>
+      ${sp.kind==='cutting' ? specHeadOldHtml(sp, 'Додаток '+(idx+1)+(pageNums.length>1?' (стор. '+(idx+1)+' з '+pageNums.length+')':'')) : specHeadHtml(sp, 'Додаток '+(idx+1)+(pageNums.length>1?' (стор. '+(idx+1)+' з '+pageNums.length+')':''))}
       ${sp.kind==='trim' ? renderTrimSpecPageTable(sp, pn, pages[pn]) : sp.kind==='cutting' ? renderCuttingSpecPageTable(sp, pn, pages[pn]) : renderSpecPageTable(sp, pn, pages[pn])}
       ${idx===pageNums.length-1 && sp.kind!=='cutting' && !notLast ? renderSpecTermsBlock(sp) : ''}
     </div></div>`).join('');
@@ -3713,7 +3868,7 @@ function specMainSheetsHtml(sp, perPage, scale, notLast){
    по висоті в область друку. Кількість дверей на листі — ceil(дверей / N), тож листів буде не більше N. Міряємо у прихованому контейнері з геометрією друку (281 мм по ширині). */
 const SPEC_FIT_MIN_SCALE = 0.3;
 function specComputeFit(sp, N){
-  const cnt = arr => (arr||[]).filter(e=>e.type==='door').length;
+  const cnt = arr => (arr||[]).filter(isBodyRow).length;
   const D = Math.max(cnt(sp.entries), cnt(sp.trimEntries), 1);
   // Розміри листів: останній лист несе ще й нижній блок (умови, таблиця цін, QR), тому на нього дверей кладемо менше.
   let sizes;
@@ -3737,6 +3892,7 @@ function specComputeFit(sp, N){
         const bx = ta.closest('[data-note-box]'); if(bx) bx.style.minHeight = (need+14)+'px';
       } else { ta.style.height='auto'; ta.style.height = ta.scrollHeight+'px'; }
     });
+    specFitDrawRows(holder);
     return [...holder.querySelectorAll('.spec-fit')].map(f=> f.getBoundingClientRect().height);
   };
   let sc = [], ok = true;
@@ -3766,11 +3922,11 @@ function specComputeFit(sp, N){
 const specAutoCache = {};
 function specAutoFit(sp){
   const isMixed = sp.kind==='mixed';
-  const doorsOf = arr => (arr||[]).filter(e=>e.type==='door');
+  const doorsOf = arr => (arr||[]).filter(isBodyRow);
   const D = Math.max(doorsOf(sp.entries).length, isMixed ? doorsOf(sp.trimEntries).length : 0);
   const base = {scale:1, ok:true, pages:0, min:1, max:1};
   if(D<=0) return {...base, sizes:10};
-  const key = state.specMode+'|'+sp.kind+'|'+JSON.stringify([sp.entries, sp.trimEntries, sp.payHandles, sp.payMount, sp.payDelivery]);
+  const key = state.specMode+'|'+sp.kind+'|'+JSON.stringify([sp.entries, sp.trimEntries, sp.drawPos, sp.payHandles, sp.payMount, sp.payDelivery]);
   if(specAutoCache[sp.id] && specAutoCache[sp.id].key===key) return specAutoCache[sp.id].fit;
   const availPx = (194/25.4)*96*0.96;
   const holder = document.createElement('div');
@@ -3780,7 +3936,7 @@ function specAutoFit(sp){
   const slice = (arr, st, k)=>{
     const doors = doorsOf(arr);
     const lastHere = (st < doors.length && st+k >= doors.length) || (doors.length===0 && st===0);
-    return [...doors.slice(st, st+k), ...(lastHere ? (arr||[]).filter(e=>e.type==='note') : [])];
+    return [...doors.slice(st, st+k), ...(lastHere ? (arr||[]).filter(isTailRow) : [])];
   };
   const fits = (st, k)=>{
     const isLast = st+k >= D;
@@ -3793,6 +3949,7 @@ function specAutoFit(sp){
         const bx = ta.closest('[data-note-box]'); if(bx) bx.style.minHeight = (need+14)+'px';
       } else { ta.style.height='auto'; ta.style.height = ta.scrollHeight+'px'; }
     });
+    specFitDrawRows(holder);
     const f = holder.querySelector('.spec-fit');
     return !f || f.getBoundingClientRect().height <= availPx;
   };
@@ -3866,15 +4023,7 @@ function renderSpecView(id){
     <button class="btn btn-primary" id="btnAddProduct">+ Товар</button>
     <button class="btn btn-primary" id="btnPrintSpec">Друк / Зберегти PDF</button>
     <button class="btn btn-ghost" id="btnExportSpecXls">Зберегти в Excel</button>
-    ${((sp.cuttingEntries || sp.aluCuttingEntries) && state.specMode!=='client') ? (state.notePickerOpen ? `
-    <span style="display:inline-flex; gap:4px; align-items:center;">
-      <span style="font-size:12px; color:var(--muted);">Куди додати примітку?</span>
-      <button class="btn btn-ghost" id="btnAddNoteToSpec">В специфікацію</button>
-      ${sp.cuttingEntries ? `<button class="btn btn-ghost" id="btnAddNoteToCutting">В розкрій</button>` : ''}
-      ${sp.aluCuttingEntries ? `<button class="btn btn-ghost" id="btnAddNoteToAlu">В різання профілю</button>` : ''}
-      <button class="btn btn-ghost" id="btnCancelNotePicker">Скасувати</button>
-    </span>` : `<button class="btn btn-ghost" id="btnAddSpecNote">+ Примітка</button>`)
-      : `<button class="btn btn-ghost" id="btnAddSpecNote">+ Примітка</button>`}
+    ${sp.kind!=='cutting' ? `<button class="btn btn-ghost" id="btnAddSpecFree" title="Порожній рядок у таблиці: комірки можна об'єднувати і писати в них примітки">+ Порожня позиція</button>` : ''}
     ${state.specMode==='client' ? `<label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--muted);" title="Скільки аркушів А4 займе друк (за замовчуванням 1). Таблиці стискаються, щоб усе вмістилось у цю кількість сторінок. Порожньо — «Авто»: звичайний розмір, по 10 дверей на лист.">Сторінок:
       <input type="number" id="specFitPages" min="1" max="30" step="1" placeholder="Авто" value="${fitN||''}" style="width:64px; padding:6px 6px; font-size:13px;">
       ${fitN && !fit.ok ? `<span style="font-size:11px; color:#C0392B;">не вміщується навіть при ${Math.round(fit.min*100)}% — збільште кількість сторінок</span>` : ''}
@@ -4309,7 +4458,7 @@ function attachHandlers(){
   const btnPrintSpec = document.getElementById('btnPrintSpec');
   if(btnPrintSpec) btnPrintSpec.onclick = ()=> window.print();
   const btnExportSpecXls = document.getElementById('btnExportSpecXls');
-  if(btnExportSpecXls) btnExportSpecXls.onclick = ()=>{
+  const exportSpecXlsOld = ()=>{
     const sp = state.specifications.find(x=>x.id===state.viewSpecId);
     if(!sp) return;
     if(sp.kind==='trim') exportTrimSpecXls(state.viewSpecId);
@@ -4318,6 +4467,20 @@ function attachHandlers(){
       exportTrimSpecXls(state.viewSpecId, sp.trimEntries||[], '-wood');
     } else exportSpecXls(state.viewSpecId);
   };
+  if(btnExportSpecXls) btnExportSpecXls.onclick = async ()=>{
+    const sp = state.specifications.find(x=>x.id===state.viewSpecId);
+    if(!sp) return;
+    if(sp.kind==='cutting'){ exportSpecXlsOld(); return; } // розкрій — поки що старий формат
+    const oldText = btnExportSpecXls.textContent; btnExportSpecXls.disabled = true; btnExportSpecXls.textContent = 'Готую Excel…';
+    try{ await exportSpecXlsx(sp); }
+    catch(err){
+      console.error(err);
+      alert('Не вдалося створити .xlsx: '+(err && err.message ? err.message : err));
+    }
+    finally{ btnExportSpecXls.disabled = false; btnExportSpecXls.textContent = oldText; }
+  };
+  const btnExportSpecXlsOld = document.getElementById('btnExportSpecXlsOld');
+  if(btnExportSpecXlsOld) btnExportSpecXlsOld.onclick = exportSpecXlsOld;
   const curSpec = ()=> state.specifications.find(s=>s.id===state.viewSpecId);
   const btnAddSpecNote = document.getElementById('btnAddSpecNote');
   if(btnAddSpecNote) btnAddSpecNote.onclick = async ()=>{
@@ -4326,6 +4489,80 @@ function attachHandlers(){
     sp.entries.push({id:uid(), type:'note', text:''});
     await persistSpec(sp); render();
   };
+  const btnAddSpecFree = document.getElementById('btnAddSpecFree');
+  if(btnAddSpecFree) btnAddSpecFree.onclick = async ()=>{
+    const sp = curSpec(); if(!sp) return;
+    sp.entries.push({id:uid(), type:'free', cells:{}, merges:[]});
+    await persistSpec(sp); render();
+  };
+  document.querySelectorAll('[data-frcell]').forEach(inp=>{
+    const grow = ()=>{ inp.style.height='auto'; inp.style.height=inp.scrollHeight+'px'; };
+    inp.oninput = grow; grow();
+    inp.onchange = async ()=>{
+      const sp = curSpec(); if(!sp) return;
+      const f = specFindEntry(sp, inp.dataset.frcell); if(!f) return;
+      const e = f.entry, i = parseInt(inp.dataset.i);
+      e.cells = e.cells || {}; e.cells[i] = inp.value;
+      if(e.type==='note' && i===2) e.text = inp.value;
+      delete e.auto; // відредагований вручну рядок більше не перераховується автоматично
+      await persistSpec(sp);
+    };
+  });
+  const frRanges = (e, b)=> (e.merges!==undefined ? e.merges : (b.dataset.def ? [b.dataset.def] : [])).map(m=>String(m).split('-').map(Number)).filter(m=>m.length===2);
+  document.querySelectorAll('[data-fr-join]').forEach(b=>{
+    b.onmousedown = ev=>ev.preventDefault();
+    b.onclick = async ()=>{
+      const sp = curSpec(); if(!sp) return;
+      const f = specFindEntry(sp, b.dataset.frJoin); if(!f) return;
+      const e = f.entry, i = parseInt(b.dataset.i);
+      const ranges = frRanges(e, b);
+      const lm = ranges.find(m=>m[1]===i), rm = ranges.find(m=>m[0]===i+1);
+      const left = lm || [i,i], right = rm || [i+1,i+1];
+      const rest = ranges.filter(m=>m!==lm && m!==rm);
+      rest.push([left[0], right[1]]);
+      e.merges = rest.map(m=>m[0]+'-'+m[1]);
+      e.cells = e.cells || {};
+      if(e.type==='note' && e.cells[2]==null) e.cells[2] = e.text||'';
+      if(!e.cells[left[0]] && e.cells[right[0]]) e.cells[left[0]] = e.cells[right[0]];
+      if(e.type==='note' && left[0]===2) e.text = e.cells[2]||'';
+      await persistSpec(sp); render();
+    };
+  });
+  document.querySelectorAll('[data-fr-split]').forEach(b=>{
+    b.onmousedown = ev=>ev.preventDefault();
+    b.onclick = async ()=>{
+      const sp = curSpec(); if(!sp) return;
+      const f = specFindEntry(sp, b.dataset.frSplit); if(!f) return;
+      const e = f.entry, i = parseInt(b.dataset.i);
+      if(e.type==='note'){ e.cells = e.cells || {}; if(e.cells[2]==null) e.cells[2] = e.text||''; }
+      e.merges = frRanges(e, b).filter(m=>m[0]!==i).map(m=>m[0]+'-'+m[1]);
+      await persistSpec(sp); render();
+    };
+  });
+  // Перетягування креслень (ескізи, схеми, короб, відкривання) лівою кнопкою миші
+  document.querySelectorAll('.draw-item').forEach(el=>{
+    el.addEventListener('pointerdown', ev=>{
+      if(ev.button!==0) return;
+      ev.preventDefault(); el.setPointerCapture(ev.pointerId);
+      const layer = el.closest('[data-draw-layer]');
+      const z = (el.getBoundingClientRect().width / el.offsetWidth) || 1; // масштаб листа (zoom) при підгонці під N сторінок
+      const sx = ev.clientX, sy = ev.clientY, l0 = el.offsetLeft, t0 = el.offsetTop;
+      el.style.zIndex = 6;
+      const move = e=>{
+        el.style.left = Math.max(0, Math.min(l0 + (e.clientX-sx)/z, layer.offsetWidth - el.offsetWidth)) + 'px';
+        el.style.top = Math.max(0, t0 + (e.clientY-sy)/z) + 'px';
+      };
+      const up = async ()=>{
+        el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+        const sp = curSpec(); if(!sp) return;
+        const W = layer.offsetWidth || 1;
+        sp.drawPos = sp.drawPos || {};
+        sp.drawPos[el.dataset.drawKey] = {x: Math.round(el.offsetLeft/W*10000)/10000, y: Math.round(el.offsetTop)};
+        await persistSpec(sp); render();
+      };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  });
   const btnCancelNotePicker = document.getElementById('btnCancelNotePicker');
   if(btnCancelNotePicker) btnCancelNotePicker.onclick = ()=>{ state.notePickerOpen = false; render(); };
   const btnAddNoteToSpec = document.getElementById('btnAddNoteToSpec');
@@ -4536,6 +4773,7 @@ function exportSpecXls(specId, entriesOverride, filenameSuffix){
 
   let n=0;
   const buildRows = (pageEntries)=> pageEntries.map(e=>{
+    if(e.type==='free') return specFreeXlsRow(e, 19, `${F} ${FS} ${CTR} font-weight:bold; ${WRAP}`);
     n++;
     if(e.type==='note'){ return `<tr><td style="${F} ${FS} ${CTR} font-weight:bold;"></td><td colspan="17" style="font-weight:bold; ${F} ${FS} ${CTR} ${WRAP}">${esc(e.text||'')}</td><td style="${F} ${FS} ${CTR} font-weight:bold;"></td></tr>`; }
     const [bh,bw]=(e.blockSize||'').split(/[x×]/i); const [ph,pw]=(e.panelSize||'').split(/[x×]/i);
@@ -4601,6 +4839,7 @@ function exportTrimSpecXls(specId, entriesOverride, filenameSuffix){
 
   let n=0;
   const buildRows = (pageEntries)=> pageEntries.map(e=>{
+    if(e.type==='free') return specFreeXlsRow(e, 21, `${F} ${FS} ${CTR} font-weight:bold; ${WRAP}`);
     n++;
     if(e.type==='note'){ return `<tr><td style="${F} ${FS} ${CTR} font-weight:bold;"></td><td colspan="19" style="font-weight:bold; ${F} ${FS} ${CTR} ${WRAP}">${esc(e.text||'')}</td><td style="${F} ${FS} ${CTR} font-weight:bold;"></td></tr>`; }
     const [bh,bw]=(e.blockSize||'').split(/[x×]/i); const [ph,pw]=(e.panelSize||'').split(/[x×]/i);
@@ -4661,6 +4900,253 @@ function exportTrimSpecXls(specId, entriesOverride, filenameSuffix){
   const allTables = pages.map((pageEntries,i)=> (i>0 ? pageBreakDiv : '') + buildTable(pageEntries, i===pages.length-1)).join('');
 
   downloadHtmlAsXls('specification-'+(sp.number||'').replace(/[^a-zA-Z0-9-]+/g,'-')+(filenameSuffix||'')+'.xls', specExcelColorHeaders(allTables));
+}
+/* ============================================================
+   Справжній Excel (.xlsx): будується з тих самих листів, що йдуть у PDF (специфікація → прихований блок
+   у режимі друку), тому вигляд збігається: таблиці — звичайні клітинки (редагуються), схеми/QR/іконки — картинки.
+   Бібліотека ExcelJS підвантажується з інтернету лише при натисканні кнопки.
+============================================================ */
+let _exceljsPromise = null;
+function loadExcelJS(){
+  if(window.ExcelJS) return Promise.resolve();
+  if(_exceljsPromise) return _exceljsPromise;
+  _exceljsPromise = new Promise((res,rej)=>{
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    sc.onload = res;
+    sc.onerror = ()=>{ _exceljsPromise = null; rej(new Error('не вдалося завантажити бібліотеку ExcelJS (немає інтернету?)')); };
+    document.head.appendChild(sc);
+  });
+  return _exceljsPromise;
+}
+function xlColor(c){
+  const m = /rgba?\(([^)]+)\)/.exec(c||''); if(!m) return null;
+  const p = m[1].split(',').map(v=>parseFloat(v));
+  if(p.length>3 && p[3]===0) return null;
+  return 'FF'+p.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function xlVisible(el){
+  if(el.closest('.no-print')) return false;
+  const cs = getComputedStyle(el);
+  return cs.display!=='none' && cs.visibility!=='hidden';
+}
+function xlBorderOf(cs, side){
+  const w = parseFloat(cs['border'+side+'Width'])||0, st = cs['border'+side+'Style'];
+  if(!(w>0) || st==='none' || st==='hidden') return null;
+  const col = xlColor(cs['border'+side+'Color']); if(!col) return null;
+  return {style: w>2.5?'thick':(w>1.5?'medium':'thin'), color:{argb:col}};
+}
+// Текст елемента як набір фрагментів зі стилем (жирність/розмір/колір) — textarea, input, select читаємо за значенням
+function xlRuns(el){
+  const runs = [];
+  const push = (text, node)=>{
+    if(!text) return;
+    const cs = getComputedStyle(node);
+    runs.push({text, bold:(parseInt(cs.fontWeight)||400)>=600, italic:cs.fontStyle==='italic',
+      size:Math.max(5, Math.round(parseFloat(cs.fontSize)*0.75*2)/2), color:xlColor(cs.color)||'FF000000'});
+  };
+  const walk = n=>{
+    for(const c of n.childNodes){
+      if(c.nodeType===3){ const t = c.textContent.replace(/\s+/g,' '); if(t!==' ' || runs.length) push(t, n); }
+      else if(c.nodeType===1){
+        const tg = c.tagName; if(!xlVisible(c)) continue;
+        if(tg==='BR') push('\n', n);
+        else if(tg==='TEXTAREA' || tg==='INPUT') push(c.value, c);
+        else if(tg==='SELECT') push(c.options[c.selectedIndex] ? c.options[c.selectedIndex].text : '', c);
+        else if(['BUTTON','IMG','svg','SVG','CANVAS','STYLE','SCRIPT'].includes(tg)) {}
+        else walk(c);
+      }
+    }
+  };
+  walk(el);
+  // прибираємо пробіли на краях і навколо переносів
+  if(runs.length){ runs[0].text = runs[0].text.replace(/^\s+/,''); runs[runs.length-1].text = runs[runs.length-1].text.replace(/\s+$/,''); }
+  runs.forEach(r=>{ r.text = r.text.replace(/[ \t]*\n[ \t]*/g,'\n'); });
+  const out = [];
+  runs.forEach(r=>{ const l = out[out.length-1]; if(l && l.bold===r.bold && l.size===r.size && l.color===r.color && l.italic===r.italic) l.text += r.text; else out.push({...r}); });
+  return out.filter(r=>r.text!=='');
+}
+function xlSvgToPng(svg, w, h){
+  return new Promise(res=>{
+    try{
+      const c = svg.cloneNode(true);
+      c.setAttribute('xmlns','http://www.w3.org/2000/svg');
+      c.setAttribute('width', w); c.setAttribute('height', h); c.removeAttribute('style');
+      const xml = new XMLSerializer().serializeToString(c);
+      const img = new Image();
+      img.onload = ()=>{
+        const k = 3, cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0,cv.width,cv.height);
+        res(cv.toDataURL('image/png'));
+      };
+      img.onerror = ()=>res(null);
+      img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+    }catch(e){ res(null); }
+  });
+}
+const XL_COL_K = 1.1; // стовпці в Excel трохи ширші за екранні — шрифт Excel ширший, щоб текст не переносився зайвий раз
+// Один лист специфікації (DOM) → аркуш Excel: сітка рядків/стовпців береться з реальних меж елементів
+async function xlAddSheetFromDom(wb, root, name){
+  const ws = wb.addWorksheet(name.slice(0,31), {views:[{showGridLines:false}]});
+  const O = root.getBoundingClientRect();
+  const rect = el=>{ const r = el.getBoundingClientRect(); return {x0:r.left-O.left, y0:r.top-O.top, x1:r.right-O.left, y1:r.bottom-O.top}; };
+  const blockish = c=>{ const d = getComputedStyle(c).display; return !(d==='inline' || d==='inline-block' || d==='contents'); };
+  const items = [], pics = [];
+  const hasBg = cs=>{ const c = xlColor(cs.backgroundColor); return c && c!=='FFFFFFFF'; };
+  const sideBorders = cs=>({top:xlBorderOf(cs,'Top'), left:xlBorderOf(cs,'Left'), bottom:xlBorderOf(cs,'Bottom'), right:xlBorderOf(cs,'Right')});
+  const addItem = (el, withText)=>{
+    const r = rect(el); if(r.x1-r.x0<2 || r.y1-r.y0<2) return;
+    const cs = getComputedStyle(el);
+    const runs = withText ? xlRuns(el) : [];
+    // вирівнювання беремо у вкладеного textarea/input, якщо він єдине наповнення клітинки
+    const inner = el.querySelector(':scope > textarea, :scope > input, :scope > select');
+    const acs = inner ? getComputedStyle(inner) : cs;
+    let h = acs.textAlign; h = (h==='center'||h==='right') ? h : (h==='end' ? 'right' : 'left');
+    let v = cs.verticalAlign; v = (v==='top'||v==='bottom') ? v : 'middle';
+    if(['TEXTAREA','INPUT','SELECT'].includes(el.tagName)) v = 'top';
+    const wrap = !!(el.closest('table') || ['TEXTAREA','INPUT','SELECT'].includes(el.tagName));
+    const bd = sideBorders(cs), floating = !wrap && withText && !hasBg(cs) && !Object.values(bd).some(Boolean);
+    if(floating){ r.x1 += Math.max(20, (r.x1-r.x0)*0.3); } // вільний підпис: даємо запас по ширині, бо шрифт Excel ширший
+    items.push({...r, runs, h, v, wrap, floating, isBox:!withText, fill: hasBg(cs) ? xlColor(cs.backgroundColor) : null, b: sideBorders(cs)});
+  };
+  const walk = el=>{
+    if(!xlVisible(el)) return;
+    const tg = el.tagName;
+    if(tg==='TABLE'){
+      el.querySelectorAll('td,th').forEach(c=>{
+        if(!xlVisible(c)) return;
+        const lay = c.querySelector(':scope > .draw-layer'); // перша комірка нижнього блоку несе картинки: текст клітинки без них, картинки окремо
+        if(lay){ lay.style.display = 'none'; addItem(c, true); lay.style.display = ''; walk(lay); return; }
+        addItem(c, true);
+      });
+      return;
+    }
+    if(tg==='IMG'){ pics.push({el, kind:'img', ...rect(el)}); return; }
+    if(tg==='svg'){ pics.push({el, kind:'svg', ...rect(el)}); return; }
+    if(['BUTTON','CANVAS','STYLE','SCRIPT','COLGROUP'].includes(tg)) return;
+    if(['TEXTAREA','INPUT','SELECT'].includes(tg)){ addItem(el, true); return; }
+    const cs = getComputedStyle(el);
+    const decorated = hasBg(cs) || Object.values(sideBorders(cs)).some(Boolean);
+    const kids = [...el.children].filter(xlVisible);
+    const complex = kids.some(c=>blockish(c) || ['TABLE','IMG','svg','TEXTAREA','INPUT'].includes(c.tagName));
+    if(!complex && xlRuns(el).length){ addItem(el, true); return; }
+    if(decorated) addItem(el, false);
+    kids.forEach(walk);
+  };
+  [...root.children].forEach(walk);
+
+  // сітка: межі клітинок, що відрізняються менш ніж на 2-3 px, зливаємо
+  const cluster = (vals, tol)=>{
+    const a = [...vals].sort((x,y)=>x-y); if(!a.length) return [];
+    const out = []; let g = [a[0]]; const avg = x=>x.reduce((s,v)=>s+v,0)/x.length;
+    for(let i=1;i<a.length;i++){ if(a[i]-a[i-1]<=tol) g.push(a[i]); else { out.push(avg(g)); g = [a[i]]; } }
+    out.push(avg(g)); return out;
+  };
+  const X = cluster(items.flatMap(it=>[it.x0,it.x1]), 3), Y = cluster(items.flatMap(it=>[it.y0,it.y1]), 2.5);
+  const near = (B,v)=>{ let bi = 0, bd = Infinity; B.forEach((b,i)=>{ const d = Math.abs(b-v); if(d<bd){ bd = d; bi = i; } }); return bi; };
+  const nC = Math.max(X.length-1,1), nR = Math.max(Y.length-1,1);
+  for(let c=0;c<nC;c++) ws.getColumn(c+1).width = Math.max(0.4, ((X[c+1]-X[c])*XL_COL_K-5)/7);
+  for(let r=0;r<nR;r++) ws.getRow(r+1).height = Math.max(2, (Y[r+1]-Y[r])*0.75);
+
+  // стилі кожної клітинки сітки (заливка, рамки) і значення
+  const cellSt = {};
+  const st = (r,c)=> cellSt[r+','+c] || (cellSt[r+','+c] = {});
+  const used = {};
+  items.forEach(it=>{
+    const c0 = near(X,it.x0), c1 = near(X,it.x1)-1, r0 = near(Y,it.y0), r1 = near(Y,it.y1)-1;
+    if(c1<c0 || r1<r0) return;
+    for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
+      const s = st(r,c); if(it.fill) s.fill = it.fill;
+      if(r===r0 && it.b.top) (s.border = s.border||{}).top = it.b.top;
+      if(r===r1 && it.b.bottom) (s.border = s.border||{}).bottom = it.b.bottom;
+      if(c===c0 && it.b.left) (s.border = s.border||{}).left = it.b.left;
+      if(c===c1 && it.b.right) (s.border = s.border||{}).right = it.b.right;
+    }
+    it._g = {c0,c1,r0,r1};
+  });
+  Object.keys(cellSt).forEach(k=>{
+    const [r,c] = k.split(',').map(Number), s = cellSt[k], cell = ws.getCell(r+1,c+1);
+    if(s.fill) cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:s.fill}};
+    if(s.border) cell.border = s.border;
+  });
+  const merged = {};
+  items.slice().sort((a,b)=>(a.floating?1:0)-(b.floating?1:0)).forEach(it=>{
+    const g = it._g; if(!g) return;
+    const cell = ws.getCell(g.r0+1, g.c0+1);
+    if(it.runs.length){
+      const fnt = r=>({name:'Arial', size:r.size, bold:r.bold, italic:r.italic, color:{argb:r.color}});
+      const txt = it.runs.map(r=>r.text).join('');
+      if(it.runs.length===1){
+        cell.value = (/^-?\d+$/.test(txt) && !/^-?0\d/.test(txt)) ? Number(txt) : txt;
+        cell.font = fnt(it.runs[0]);
+      } else {
+        cell.value = {richText: it.runs.map(r=>({text:r.text, font:fnt(r)}))};
+      }
+      cell.alignment = {horizontal:it.h, vertical:it.v, wrapText: typeof cell.value==='number' ? false : it.wrap, shrinkToFit: typeof cell.value==='number' ? true : undefined};
+    }
+    if(!it.isBox && (g.c1>g.c0 || g.r1>g.r0)){
+      let free = true;
+      for(let r=g.r0;r<=g.r1&&free;r++) for(let c=g.c0;c<=g.c1;c++) if(merged[r+','+c]){ free = false; break; }
+      if(free){
+        for(let r=g.r0;r<=g.r1;r++) for(let c=g.c0;c<=g.c1;c++) merged[r+','+c] = 1;
+        try{ ws.mergeCellsWithoutStyle(g.r0+1, g.c0+1, g.r1+1, g.c1+1); }catch(e){}
+      }
+    }
+  });
+
+  // картинки: позиція — дробовий номер стовпця/рядка за межами сітки
+  const frac = (B,v)=>{
+    if(v<=B[0]) return 0; if(v>=B[B.length-1]) return B.length-1;
+    for(let i=0;i<B.length-1;i++) if(v<B[i+1]) return i+(v-B[i])/(B[i+1]-B[i]);
+    return B.length-1;
+  };
+  for(const pc of pics){
+    const w = pc.x1-pc.x0, h = pc.y1-pc.y0; if(w<4 || h<4) continue;
+    let data = null, ext = 'png';
+    if(pc.kind==='img'){
+      const src = pc.el.currentSrc || pc.el.src || '';
+      const m = /^data:image\/(png|jpeg|jpg|gif);base64,(.+)$/.exec(src);
+      if(m){ data = 'data:image/'+m[1]+';base64,'+m[2]; ext = m[1]==='jpg' ? 'jpeg' : m[1]; }
+    } else data = await xlSvgToPng(pc.el, Math.round(w), Math.round(h));
+    if(!data) continue;
+    const id = wb.addImage({base64:data, extension:ext});
+    ws.addImage(id, {tl:{col:frac(X,pc.x0), row:frac(Y,pc.y0)}, ext:{width:Math.round(w*XL_COL_K), height:Math.round(h)}, editAs:'oneCell'});
+  }
+  ws.pageSetup = {orientation:'landscape', paperSize:9, fitToPage:true, fitToWidth:1, fitToHeight:1, horizontalCentered:true,
+    margins:{left:0.25, right:0.25, top:0.25, bottom:0.25, header:0, footer:0}};
+  return ws;
+}
+async function exportSpecXlsx(sp){
+  await loadExcelJS();
+  // ті самі розбиття на листи, що й у PDF, але без стиснення (масштаб 1): стиснення робить сам Excel при друку (1 сторінка)
+  const fitN = state.specMode!=='client' ? 0 : (sp.fitPages===0 ? 0 : (Number(sp.fitPages)>0 ? Math.round(Number(sp.fitPages)) : 1));
+  const fit = fitN ? specComputeFit(sp, fitN) : specAutoFit(sp);
+  const holder = document.createElement('div');
+  holder.className = 'spec-measure';
+  holder.style.cssText = 'position:absolute; left:-10000px; top:0; width:281mm; pointer-events:none;';
+  document.body.appendChild(holder);
+  try{
+    holder.innerHTML = specMainSheetsHtml(sp, fit.sizes, 1);
+    holder.querySelectorAll('textarea').forEach(ta=>{
+      if(ta.dataset.noteTa){
+        ta.style.minHeight='0'; ta.style.height='0'; const need = ta.scrollHeight; ta.style.height=''; ta.style.minHeight = need+'px';
+        const bx = ta.closest('[data-note-box]'); if(bx) bx.style.minHeight = (need+14)+'px';
+      } else { ta.style.height='auto'; ta.style.height = ta.scrollHeight+'px'; }
+    });
+    specFitDrawRows(holder);
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Двері — калькулятор';
+    const sheets = [...holder.querySelectorAll('.spec-sheet')];
+    for(let i=0;i<sheets.length;i++){
+      const root = sheets[i].querySelector('.spec-fit') || sheets[i];
+      await xlAddSheetFromDom(wb, root, 'Додаток '+(i+1));
+    }
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'specification-'+(sp.number||'').replace(/[^a-zA-Z0-9-]+/g,'-')+'.xlsx'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  } finally { holder.remove(); }
 }
 function exportSeriesCSV(seriesId){
   const s = state.series.find(x=>x.id===seriesId); if(!s) return;
