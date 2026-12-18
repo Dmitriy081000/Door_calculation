@@ -2827,6 +2827,7 @@ function specOptionTexts(src, withDobirna){
   const sp = (src && src.spec) || {};
   const out = [];
   if(withDobirna && sp.dobirnaPlankaAmount>0) out.push('добірна планка до '+sp.dobirnaPlankaThreshold+'мм');
+  if(sp.alumFrameAmount>0) out.push('алюмінієвий каркас');
   if(sp.widthSurchargeAmount>0) out.push('надбавка за ширину понад '+widthSurchargeDisplayThreshold(sp.widthSurchargeBase, sp.widthSurchargeSteps)+'мм');
   (sp.selectedExtras||[]).forEach(ex=> out.push(ex.name+(ex.qty?' × '+ex.qty:'')));
   return out;
@@ -2847,7 +2848,7 @@ function specRegenNotes(sp){
       const src = srcByDid[e.did]; if(!src) return;
       specOptionTexts(src, withDobirna).forEach(t=>{ (groups[t]=groups[t]||[]).push(n); });
     });
-    const opt = Object.keys(groups).map(t=>({id:uid(), type:'note', auto:'opt', text:'Позиція: '+groups[t].join(',')+' - Опція: '+t}));
+    const opt = Object.keys(groups).map(t=>({id:uid(), type:'note', auto:'opt', text:'Поз. '+groups[t].join(',')+': '+(/^[A-ZА-ЯІЇЄҐ][a-zа-яіїєґ]/.test(t) ? t.charAt(0).toLowerCase()+t.slice(1) : t)}));
     // порожній рядок між рядками дверей і рядками-опціями
     const spacer = opt.length ? [{id:uid(), type:'free', tail:true, auto:'spacer', cells:{}, merges:[]}] : [];
     const others = arr.filter(e=>isTailRow(e) && !(e.type==='note' && e.auto==='opt') && e.auto!=='spacer');
@@ -2998,6 +2999,30 @@ function pngImgTag(b64, w, alt){
 // (ескізи/схеми дверей, конструкція короба, схеми відкривання) — окремі картинки, що лежать поверх цих комірок і
 // перетягуються мишкою. Їхні положення зберігаються в sp.drawPos[ключ] = {x: частка ширини таблиці, y: px від верху блоку}.
 // Порожніх рядків має бути стільки, щоб креслення влізли по висоті (specFitDrawRows — міряє реальний DOM).
+// Скільки комірок об'єднати під примітку, щоб текст вліз в один рядок: беремо ширину тексту (~7.9px на символ, жирний 13px)
+// і додаємо колонки від другої, доки не вистачить; не далі за leftEnd (початок області креслень).
+function specNoteDefEnd(e, colPct, leftEnd){
+  if(e.type!=='note' || !colPct) return leftEnd;
+  const lines = String(e.text||'').split('\n');
+  const len = Math.max(0, ...lines.map(l=>l.length));
+  if(!len) return leftEnd;
+  const total = colPct.reduce((a,b)=>a+b,0);
+  // реальна ширина тексту (жирний 13px) через canvas; запасний варіант — ~6.6px на символ
+  let tw = len*6.6;
+  try{
+    window._noteCv = window._noteCv || document.createElement('canvas').getContext('2d');
+    window._noteCv.font = 'bold 13px Inter, Arial, sans-serif';
+    const m = Math.max(...lines.map(l=>window._noteCv.measureText(l).width));
+    if(m>0) tw = m;
+  }catch(_){}
+  const need = tw + 16;
+  let acc = 0;
+  for(let c=2;c<=leftEnd;c++){
+    acc += colPct[c]/total*1062;
+    if(acc >= need) return Math.max(c, 3);
+  }
+  return leftEnd;
+}
 function specTailRowsHtml(sp, pageEntries, o){
   const {ncols, K, skipDiagram, trim, listKey} = o;
   const tails = pageEntries.filter(isTailRow);
@@ -3064,7 +3089,9 @@ function specTailRowsHtml(sp, pageEntries, o){
         <button class="icon-btn" data-move-entry="${e.id}" data-dir="down" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">↓</button>
         <button class="icon-btn" data-del-entry="${e.id}" style="padding:0 3px; font-size:8px; line-height:1.4; border:none; margin:0;">✕</button>
       </div>`;
-  tails.forEach((e,i)=> rows.push(renderFreeRowHtml(e, ncols, mv(e), {defEnd:leftEnd, anchor: i===0 ? layer : ''})));
+  // усі примітки одного блоку мають однакову ширину об'єднання — по найдовшому тексту
+  const noteEnd = Math.max(3, ...tails.filter(e=>e.type==='note').map(e=>specNoteDefEnd(e, o.colPct, leftEnd)));
+  tails.forEach((e,i)=> rows.push(renderFreeRowHtml(e, ncols, mv(e), {defEnd: e.type==='note' ? noteEnd : leftEnd, anchor: i===0 ? layer : ''})));
   if(!rows.length){
     const nn = pageEntries.reduce((a,e)=>Math.max(a, parseInt(e._num)||0), 0) + 1;
     rows.push(`<tr class="fr-fill" data-rownum="${nn}"><td class="mono draw-anchor">${nn}${layer}</td>${'<td></td>'.repeat(ncols-2)}<td class="mono">${nn}</td></tr>`);
@@ -3237,7 +3264,7 @@ function renderSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
             <td class="mono">${e._num}</td>
           </tr>`;
         }).join('')}
-        ${specTailRowsHtml(sp, pageEntries, {ncols:19, K:14, skipDiagram, rightFrac:0.238, listKey:'entries'})}
+        ${specTailRowsHtml(sp, pageEntries, {ncols:19, K:14, skipDiagram, rightFrac:0.238, listKey:'entries', colPct:[3,8,4.7,4,4.7,4,11,6,6,7.5,3,8.5,4,4,7,5,5,5,1.5]})}
       </tbody>
     </table>
   </div>`;
@@ -3408,7 +3435,7 @@ function renderTrimSpecPageTable(sp, pageNum, pageEntries, skipDiagram){
             <td class="mono">${e._num}</td>
           </tr>`;
         }).join('')}
-        ${specTailRowsHtml(sp, pageEntries, {ncols:showProfileColor?21:20, K:7, skipDiagram, trim:true, rightFrac:showProfileColor?0.697:0.68, listKey: sp.kind==='mixed' ? 'trimEntries' : 'entries'})}
+        ${specTailRowsHtml(sp, pageEntries, {ncols:showProfileColor?21:20, K:7, skipDiagram, trim:true, rightFrac:showProfileColor?0.697:0.68, listKey: sp.kind==='mixed' ? 'trimEntries' : 'entries', colPct:[3,8,4.7,4,4.7,4,5.5,4,11,9,6,7.5,3,4,4,7,5,5,5,...(showProfileColor?[6]:[]),1.5]})}
       </tbody>
     </table>
   </div>`;
@@ -3690,6 +3717,7 @@ function specCollectOptionLine(sp, which){
     if(e.type!=='door' || !e.src) return;
     const src = e.src, s2 = src.spec||{};
     if(src.type==='trim' && s2.opening==='inside') add('Інсайд +'+TRIM_INSIDE_ADDON);
+    if(s2.alumFrameAmount>0) add('алюмінієвий каркас +'+money(s2.alumFrameAmount));
     if(src.type==='trim' && s2.dobirnaPlankaAmount>0) add('добірна планка до '+s2.dobirnaPlankaThreshold+'мм +'+money(s2.dobirnaPlankaAmount));
     if(s2.widthSurchargeAmount>0){
       const pct = s2.widthSurchargePercent ? ' +'+money(s2.widthSurchargePercent)+'%' : '';
